@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마켓 인사이트 — MoaPay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── 기존 사이트 색상 시스템 완벽 통일 ── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#0a0a0f;color:#f0f0f8;font-family:'Noto Sans KR',sans-serif;line-height:1.5;overflow-x:hidden}
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#16161f;
+  --surface:#1c1c28;--surface2:#232334;
+  --border:#2a2a3d;--border2:#363650;
+  --text:#f0f0f8;--text2:#9090b0;--text3:#5a5a7a;
+  --accent:#5b6ef5;--accent2:#7b8cf7;--accent3:#a8b4ff;
+  --green:#34d399;--green2:#10b981;
+  --red:#f87171;--amber:#fbbf24;
+  --mono:'JetBrains Mono',monospace;
+}
+
+/* ── NAV (기존 사이트와 동일) ── */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-mark{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff}
+.logo-text{font-size:17px;font-weight:700;letter-spacing:-.5px;color:var(--text)}
+.logo-text span{color:var(--accent2)}
+.nav-links{display:flex;gap:22px;list-style:none}
+.nav-links a{font-size:14px;color:var(--text2);text-decoration:none;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.nav-links a.active{color:var(--accent3)}
+.nav-back{margin-left:auto;font-size:13px;color:var(--text3);text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s}
+.nav-back:hover{color:var(--text2)}
+
+/* ── 페이지 헤더 ── */
+.page-header{padding:32px 24px 20px;max-width:1100px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-header h1{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.last-updated{font-size:12px;color:var(--text3);font-family:var(--mono)}
+.live-dot{display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin-right:6px;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── 레이아웃 ── */
+.container{max-width:1100px;margin:0 auto;padding:0 24px 60px}
+
+/* ── 섹션 타이틀 ── */
+.section-title{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── 속보 피드 (공항 전광판) ── */
+.breaking-board{background:var(--bg3);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:28px}
+.breaking-header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.breaking-tabs{display:flex;gap:4px;margin-left:auto}
+.tab-btn{padding:4px 12px;font-size:11px;font-weight:600;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;font-family:'Noto Sans KR',sans-serif}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* 전광판 피드 */
+.feed-list{max-height:320px;overflow-y:auto}
+.feed-list::-webkit-scrollbar{width:3px}
+.feed-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.feed-item{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer}
+.feed-item:last-child{border-bottom:none}
+.feed-item:hover{background:var(--surface)}
+.feed-badge{flex-shrink:0;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;font-family:var(--mono);letter-spacing:.3px;margin-top:1px}
+.badge-breaking{background:var(--red);color:#fff}
+.badge-macro{background:var(--accent);color:#fff}
+.badge-earnings{background:var(--amber);color:#0a0a0f}
+.badge-fed{background:#a78bfa;color:#fff}
+.feed-text{font-size:13px;color:var(--text);line-height:1.5;flex:1}
+.feed-time{flex-shrink:0;font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+
+/* ── 매크로 지표 그리드 ── */
+.macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+.macro-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden;transition:border-color .2s}
+.macro-card:hover{border-color:var(--border2)}
+.macro-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.macro-card.up::before{background:var(--green)}
+.macro-card.down::before{background:var(--red)}
+.macro-card.neutral::before{background:var(--text3)}
+.macro-label{font-size:10px;color:var(--text3);margin-bottom:6px;letter-spacing:.3px}
+.macro-value{font-size:20px;font-weight:700;font-family:var(--mono);letter-spacing:-.5px;margin-bottom:4px}
+.macro-change{font-size:11px;font-family:var(--mono);font-weight:500}
+.macro-change.up{color:var(--green)}
+.macro-change.down{color:var(--red)}
+.macro-change.neutral{color:var(--text3)}
+.macro-sub{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* ── 공포/탐욕 + VIX 행 ── */
+.sentiment-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:28px}
+
+/* 공포탐욕 게이지 */
+.fg-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+.fg-title{font-size:10px;color:var(--text3);margin-bottom:12px;letter-spacing:.3px}
+.fg-value-row{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.fg-number{font-size:32px;font-weight:700;font-family:var(--mono)}
+.fg-label{font-size:12px;font-weight:600}
+.fg-bar-wrap{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#f87171 0%,#fbbf24 35%,#fbbf24 50%,#34d399 75%,#34d399 100%);margin-bottom:8px}
+.fg-indicator{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:#fff;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 6px rgba(0,0,0,.5);transition:left .8s ease}
+.fg-axis{display:flex;justify-content:space-between;font-size:9px;color:var(--text3);font-family:var(--mono)}
+
+/* VIX 카드 */
+.vix-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+.vix-title{font-size:10px;color:var(--text3);margin-bottom:10px;letter-spacing:.3px}
+.vix-main{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.vix-value{font-size:32px;font-weight:700;font-family:var(--mono);color:var(--amber)}
+.vix-change{font-size:12px;font-family:var(--mono);color:var(--green)}
+.vix-bar-wrap{height:6px;border-radius:3px;background:var(--bg3);overflow:hidden;margin-bottom:6px}
+.vix-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));transition:width .8s ease}
+.vix-range{display:flex;justify-content:space-between;font-size:9px;color:var(--text3);font-family:var(--mono)}
+.vix-status{font-size:11px;color:var(--text2);margin-top:6px}
+
+/* 실적 발표 카드 */
+.earnings-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+.earnings-title{font-size:10px;color:var(--text3);margin-bottom:12px;letter-spacing:.3px}
+.earnings-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.earnings-item:last-child{border-bottom:none}
+.earnings-ticker{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent3);width:52px;flex-shrink:0}
+.earnings-name{font-size:12px;color:var(--text2);flex:1}
+.earnings-date{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.earnings-est{font-size:11px;font-family:var(--mono);color:var(--text2)}
+
+/* ── 국채금리 행 ── */
+.bonds-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px}
+.bond-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.bond-label{font-size:10px;color:var(--text3);margin-bottom:8px;letter-spacing:.3px}
+.bond-value{font-size:24px;font-weight:700;font-family:var(--mono);color:var(--amber);margin-bottom:4px}
+.bond-change{font-size:11px;font-family:var(--mono)}
+.bond-change.up{color:var(--red)}
+.bond-change.down{color:var(--green)}
+.spread-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.spread-label{font-size:12px;color:var(--text2)}
+.spread-value{font-size:14px;font-family:var(--mono);font-weight:600}
+.spread-status{font-size:11px;padding:3px 10px;border-radius:100px;background:rgba(52,211,153,.12);color:var(--green);font-weight:600}
+
+/* ── 환율 행 ── */
+.fx-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+
+/* ── 반응형 ── */
+@media(max-width:900px){
+  .macro-grid{grid-template-columns:repeat(2,1fr)}
+  .sentiment-row{grid-template-columns:1fr 1fr}
+  .earnings-card{display:none}
+  .bonds-row{grid-template-columns:repeat(3,1fr)}
+  .fx-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .macro-grid{grid-template-columns:repeat(2,1fr)}
+  .sentiment-row{grid-template-columns:1fr}
+  .bonds-row{grid-template-columns:1fr 1fr 1fr}
+  .fx-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+}
+
+/* ── 애니메이션 ── */
+.fade-in{opacity:0;transform:translateY(12px);animation:fadeUp .4s ease forwards}
+@keyframes fadeUp{to{opacity:1;transform:none}}
+.feed-item.new-item{animation:flashIn .6s ease}
+@keyframes flashIn{0%{background:rgba(91,110,245,.15)}100%{background:transparent}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="../index.html" class="logo">
+      <div class="logo-mark">M</div>
+      <span class="logo-text">Moa<span>Pay</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="../index.html#features">기능</a></li>
+      <li><a href="pricing.html">요금제</a></li>
+      <li><a href="docs.html">문서</a></li>
+      <li><a href="insight.html" class="active">인사이트</a></li>
+    </ul>
+    <a href="../index.html" class="nav-back">← 홈으로</a>
+  </div>
+</nav>
+
+<!-- 페이지 헤더 -->
+<div class="page-header">
+  <h1>마켓 인사이트</h1>
+  <div class="last-updated">
+    <span class="live-dot"></span>
+    <span id="lastUpdated">업데이트 중...</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ① 속보 피드 -->
+  <div class="section-title">속보 · 뉴스</div>
+  <div class="breaking-board fade-in" style="animation-delay:.05s">
+    <div class="breaking-header">
+      <span class="live-dot"></span>
+      <span style="font-size:12px;font-weight:600;color:var(--text2)">실시간 피드</span>
+      <div class="breaking-tabs">
+        <button class="tab-btn active" onclick="filterFeed('all',this)">전체</button>
+        <button class="tab-btn" onclick="filterFeed('breaking',this)">속보</button>
+        <button class="tab-btn" onclick="filterFeed('macro',this)">매크로</button>
+        <button class="tab-btn" onclick="filterFeed('earnings',this)">실적</button>
+        <button class="tab-btn" onclick="filterFeed('fed',this)">연준</button>
+      </div>
+    </div>
+    <div class="feed-list" id="feedList"></div>
+  </div>
+
+  <!-- ② 주요 매크로 지표 -->
+  <div class="section-title" style="animation-delay:.1s">주요 지수</div>
+  <div class="macro-grid fade-in" style="animation-delay:.1s" id="indexGrid"></div>
+
+  <!-- ③ 공포/탐욕 + VIX + 실적발표 -->
+  <div class="section-title" style="animation-delay:.15s">시장 센티멘트</div>
+  <div class="sentiment-row fade-in" style="animation-delay:.15s">
+
+    <!-- 공포/탐욕 게이지 -->
+    <div class="fg-card">
+      <div class="fg-title">공포 & 탐욕 지수 · CNN Money</div>
+      <div class="fg-value-row">
+        <span class="fg-number" id="fgNumber" style="color:#fbbf24">62</span>
+        <span class="fg-label" id="fgLabel" style="color:#fbbf24">탐욕</span>
+      </div>
+      <div class="fg-bar-wrap">
+        <div class="fg-indicator" id="fgIndicator" style="left:62%"></div>
+      </div>
+      <div class="fg-axis"><span>극도 공포</span><span>중립</span><span>극도 탐욕</span></div>
+    </div>
+
+    <!-- VIX -->
+    <div class="vix-card">
+      <div class="vix-title">VIX 공포지수</div>
+      <div class="vix-main">
+        <span class="vix-value" id="vixValue">17.82</span>
+        <span class="vix-change" id="vixChange">-3.31%</span>
+      </div>
+      <div class="vix-bar-wrap">
+        <div class="vix-bar-fill" id="vixBar" style="width:32%"></div>
+      </div>
+      <div class="vix-range"><span>10</span><span>20</span><span>30</span><span>40+</span></div>
+      <div class="vix-status" id="vixStatus">낮음 — 시장 안정적</div>
+    </div>
+
+    <!-- 실적 발표 예정 -->
+    <div class="earnings-card">
+      <div class="earnings-title">실적 발표 예정 · 이번 주</div>
+      <div id="earningsList"></div>
+    </div>
+
+  </div>
+
+  <!-- ④ 국채금리 -->
+  <div class="section-title" style="animation-delay:.2s">미국 국채금리</div>
+  <div class="bonds-row fade-in" style="animation-delay:.2s">
+    <div class="bond-card">
+      <div class="bond-label">미국 2년</div>
+      <div class="bond-value" id="us2y">4.28%</div>
+      <div class="bond-change up" id="us2yc">+0.52%</div>
+    </div>
+    <div class="bond-card">
+      <div class="bond-label">미국 10년</div>
+      <div class="bond-value" id="us10y">4.62%</div>
+      <div class="bond-change up" id="us10yc">+0.61%</div>
+    </div>
+    <div class="bond-card">
+      <div class="bond-label">미국 30년</div>
+      <div class="bond-value" id="us30y">5.15%</div>
+      <div class="bond-change up" id="us30yc">+0.37%</div>
+    </div>
+  </div>
+  <div class="spread-bar fade-in" style="animation-delay:.22s">
+    <span class="spread-label">10Y–2Y 스프레드</span>
+    <span class="spread-value" id="spreadVal">+0.34%p</span>
+    <span class="spread-status" id="spreadStatus">정상 (장단기 정상화)</span>
+  </div>
+
+  <!-- ⑤ 원자재 & 환율 -->
+  <div class="section-title" style="animation-delay:.25s">원자재 · 환율</div>
+  <div class="fx-grid fade-in" style="animation-delay:.25s" id="fxGrid"></div>
+
+</div>
+
+<script>
+// ── 데이터 정의 ──────────────────────────────────────────────────────────────
+const FEED_DATA = [
+  { cat:'breaking', text:'미국 금리, 장기 동결 가능성 높아져 — FT', time:'14분 전' },
+  { cat:'macro',    text:'일본 설비가동률 (월간): -1.2% (이전 −0.1%)', time:'48분 전' },
+  { cat:'breaking', text:'유럽 증시 선물 약세: DAX 0.15% 하락, FTSE 소폭 내림', time:'45분 전' },
+  { cat:'earnings', text:'NVIDIA 실적 예상치 상회 — EPS $0.89 vs 예상 $0.84', time:'1시간 전' },
+  { cat:'fed',      text:'연준 위원 "데이터 의존적 접근 유지, 섣부른 인하 없다"', time:'2시간 전' },
+  { cat:'macro',    text:'중국 PMI 50.2 — 예상치 49.8 소폭 상회', time:'2시간 전' },
+  { cat:'breaking', text:'호주 달러, 0.5% 하락한 0.7133달러 기록', time:'53분 전' },
+  { cat:'fed',      text:'파월 의장 "인플레이션 2% 목표 복귀 전 금리 인하 없어"', time:'3시간 전' },
+  { cat:'earnings', text:'애플 다음 주 실적 발표 예정 — EPS 예상 $1.43', time:'3시간 전' },
+  { cat:'macro',    text:'WTI 원유 $102.67 — 중동 긴장 고조로 상승 압력', time:'4시간 전' },
+  { cat:'breaking', text:'한국 코스피, 외국인 -4.5조 순매도로 3,100 붕괴', time:'4시간 전' },
+  { cat:'macro',    text:'원/달러 환율 ₩1,506 — 연고점 경신', time:'5시간 전' },
+];
+
+const INDEX_DATA = [
+  { label:'나스닥', value:'26,090', change:'-0.51%', dir:'down' },
+  { label:'S&P 500', value:'7,403', change:'-0.07%', dir:'down' },
+  { label:'코스피', value:'7,282', change:'-3.11%', dir:'down' },
+  { label:'다우존스', value:'49,686', change:'+0.32%', dir:'up' },
+  { label:'코스닥', value:'1,080', change:'-2.78%', dir:'down' },
+  { label:'니케이', value:'60,559', change:'-0.42%', dir:'down' },
+  { label:'상해종합', value:'4,127', change:'-0.19%', dir:'down' },
+  { label:'항셍', value:'25,722', change:'+0.19%', dir:'up' },
+];
+
+const FX_DATA = [
+  { label:'WTI 원유', value:'$102.67', change:'-1.64%', dir:'down' },
+  { label:'금', value:'$4,547', change:'-0.25%', dir:'down' },
+  { label:'원/달러', value:'₩1,506', change:'+0.88%', dir:'up' },
+  { label:'DXY', value:'99.13', change:'-0.06%', dir:'down' },
+  { label:'엔/달러', value:'¥158.8', change:'+0.07%', dir:'up' },
+  { label:'은', value:'$76.65', change:'-1.03%', dir:'down' },
+  { label:'구리', value:'$6.25', change:'-1.01%', dir:'down' },
+  { label:'비트코인', value:'$103.2K', change:'+2.14%', dir:'up' },
+];
+
+const EARNINGS_DATA = [
+  { ticker:'NVDA', name:'엔비디아', date:'05/22 AMC', est:'$0.84' },
+  { ticker:'AAPL', name:'애플', date:'05/23 AMC', est:'$1.43' },
+  { ticker:'MSFT', name:'마이크로소프트', date:'05/28 AMC', est:'$2.91' },
+  { ticker:'AMZN', name:'아마존', date:'05/29 AMC', est:'$1.02' },
+];
+
+// ── 렌더 함수 ────────────────────────────────────────────────────────────────
+let currentFilter = 'all';
+
+function renderFeed(filter = 'all') {
+  const list = document.getElementById('feedList');
+  const items = filter === 'all' ? FEED_DATA : FEED_DATA.filter(d => d.cat === filter);
+  const badgeMap = { breaking:'속보', macro:'매크로', earnings:'실적', fed:'연준' };
+  const classMap = { breaking:'badge-breaking', macro:'badge-macro', earnings:'badge-earnings', fed:'badge-fed' };
+  list.innerHTML = items.map(d => `
+    <div class="feed-item">
+      <span class="feed-badge ${classMap[d.cat]}">${badgeMap[d.cat]}</span>
+      <span class="feed-text">${d.text}</span>
+      <span class="feed-time">${d.time}</span>
+    </div>
+  `).join('');
+}
+
+function filterFeed(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFeed(cat);
+}
+
+function renderIndexGrid() {
+  const grid = document.getElementById('indexGrid');
+  grid.innerHTML = INDEX_DATA.map(d => `
+    <div class="macro-card ${d.dir}">
+      <div class="macro-label">${d.label}</div>
+      <div class="macro-value">${d.value}</div>
+      <div class="macro-change ${d.dir}">${d.dir === 'up' ? '▲' : '▼'} ${d.change}</div>
+    </div>
+  `).join('');
+}
+
+function renderFxGrid() {
+  const grid = document.getElementById('fxGrid');
+  grid.innerHTML = FX_DATA.map(d => `
+    <div class="macro-card ${d.dir}">
+      <div class="macro-label">${d.label}</div>
+      <div class="macro-value" style="font-size:18px">${d.value}</div>
+      <div class="macro-change ${d.dir}">${d.dir === 'up' ? '▲' : '▼'} ${d.change}</div>
+    </div>
+  `).join('');
+}
+
+function renderEarnings() {
+  const list = document.getElementById('earningsList');
+  list.innerHTML = EARNINGS_DATA.map(d => `
+    <div class="earnings-item">
+      <span class="earnings-ticker">${d.ticker}</span>
+      <span class="earnings-name">${d.name}</span>
+      <span class="earnings-date">${d.date}</span>
+      <span class="earnings-est">EPS ${d.est}</span>
+    </div>
+  `).join('');
+}
+
+// ── 공포/탐욕 업데이트 ────────────────────────────────────────────────────────
+function updateFearGreed(value) {
+  const el = document.getElementById('fgNumber');
+  const label = document.getElementById('fgLabel');
+  const indicator = document.getElementById('fgIndicator');
+  el.textContent = value;
+  indicator.style.left = value + '%';
+  if (value < 25) {
+    el.style.color = label.style.color = '#f87171';
+    label.textContent = '극도의 공포';
+  } else if (value < 45) {
+    el.style.color = label.style.color = '#fb923c';
+    label.textContent = '공포';
+  } else if (value < 55) {
+    el.style.color = label.style.color = '#9090b0';
+    label.textContent = '중립';
+  } else if (value < 75) {
+    el.style.color = label.style.color = '#fbbf24';
+    label.textContent = '탐욕';
+  } else {
+    el.style.color = label.style.color = '#34d399';
+    label.textContent = '극도의 탐욕';
+  }
+}
+
+// ── VIX 업데이트 ──────────────────────────────────────────────────────────────
+function updateVix(value, change) {
+  document.getElementById('vixValue').textContent = value.toFixed(2);
+  document.getElementById('vixChange').textContent = (change > 0 ? '+' : '') + change.toFixed(2) + '%';
+  document.getElementById('vixChange').style.color = change > 0 ? 'var(--red)' : 'var(--green)';
+  const pct = Math.min((value - 10) / 40 * 100, 100);
+  document.getElementById('vixBar').style.width = pct + '%';
+  const status = document.getElementById('vixStatus');
+  if (value < 15) status.textContent = '매우 낮음 — 극도의 안정';
+  else if (value < 20) status.textContent = '낮음 — 시장 안정적';
+  else if (value < 30) status.textContent = '보통 — 불확실성 존재';
+  else status.textContent = '높음 — 시장 불안';
+}
+
+// ── 시간 업데이트 ─────────────────────────────────────────────────────────────
+function updateTime() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('lastUpdated').textContent =
+    `${now.getMonth()+1}/${now.getDate()} ${h}:${m}:${s} KST 기준`;
+}
+
+// ── 새 속보 시뮬레이션 ────────────────────────────────────────────────────────
+const LIVE_FEED = [
+  { cat:'breaking', text:'달러 인덱스 100 돌파 — 6주 만에 최고치', time:'방금' },
+  { cat:'fed',      text:'연준 의사록 공개 예정 — 오늘 오전 3시 (한국 시간)', time:'방금' },
+  { cat:'macro',    text:'영국 CPI 3.2% — 예상치 3.0% 상회', time:'방금' },
+  { cat:'earnings', text:'테슬라 실적 미스 — EPS $0.34 vs 예상 $0.41', time:'방금' },
+];
+let liveIdx = 0;
+
+function addLiveItem() {
+  const item = LIVE_FEED[liveIdx % LIVE_FEED.length];
+  liveIdx++;
+  FEED_DATA.unshift({ ...item, time: '방금' });
+  if (FEED_DATA.length > 20) FEED_DATA.pop();
+  if (currentFilter === 'all' || currentFilter === item.cat) {
+    renderFeed(currentFilter);
+    const firstItem = document.querySelector('#feedList .feed-item');
+    if (firstItem) firstItem.classList.add('new-item');
+  }
+}
+
+// ── 초기화 ────────────────────────────────────────────────────────────────────
+renderFeed();
+renderIndexGrid();
+renderFxGrid();
+renderEarnings();
+updateFearGreed(62);
+updateVix(17.82, -3.31);
+updateTime();
+
+setInterval(updateTime, 1000);
+setInterval(addLiveItem, 18000); // 18초마다 새 속보
+</script>
+</body>
+</html>
