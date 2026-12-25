@@ -133,6 +133,11 @@ pre.on{display:block}
 .cta-box>*{position:relative}
 .cta-box h2{color:#fff}
 .cta-box p{color:#c3ccd8;margin:0 auto 36px;max-width:520px;word-break:keep-all}
+.pilot-form{max-width:560px;margin:0 auto;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:24px}
+.pilot-form label{display:block;font-weight:800;margin-bottom:8px}.pilot-form input[type=email]{width:100%;padding:15px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);font:inherit;margin-bottom:14px}
+.check{display:flex!important;gap:10px;align-items:flex-start;font-weight:600!important;color:#dbe3ec;font-size:14px;line-height:1.5}.check input{margin-top:4px}
+.pilot-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pilot-actions button{border:0;cursor:pointer;font:inherit}
+#pilotMsg,#sandboxMsg{min-height:24px;margin:14px 0 0!important;font-size:14px}
 /* footer */
 footer{border-top:1px solid var(--line);padding:52px 0 60px;color:var(--sub);font-size:14px}
 .foot{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
@@ -266,7 +271,13 @@ curl https://api.citro.cc/v1/payments \
 <div class="cta-box">
 <h2>파일럿으로 먼저 써 보세요</h2>
 <p>인디 개발자, 소규모 SaaS, 디지털 상품 판매자를 우선 모집하고 있어요. 샌드박스 키부터 바로 드려요.</p>
-<a class="btn" href="mailto:cyme120@hotmail.com?subject=CITRO%20%ED%8C%8C%EC%9D%84%EB%9F%BF%20%EC%8B%A0%EC%B2%AD&body=%EC%84%9C%EB%B9%84%EC%8A%A4%20%EC%86%8C%EA%B0%9C%3A%0A%EC%82%AC%EC%9A%A9%20%EC%A4%91%EC%9D%B8%2F%ED%9D%AC%EB%A7%9D%20PG%3A%0A%EC%9B%94%20%EA%B2%B0%EC%A0%9C%20%EA%B1%B4%EC%88%98(%EB%8C%80%EB%9E%B5)%3A">이메일로 파일럿 신청 →</a>
+<form class="pilot-form" id="waitlistForm">
+<label for="pilotEmail">이메일</label><input id="pilotEmail" type="email" required autocomplete="email" placeholder="you@example.com">
+<label class="check"><input id="pilotConsent" type="checkbox"> 파일럿 인터뷰에 참여할 의향이 있어요. (선택)</label>
+<label class="check"><input id="privacyConsent" type="checkbox" required> 이메일과 인터뷰 동의 여부를 파일럿 안내 목적으로만 수집하는 데 동의해요. 자동 연락은 보내지 않아요.</label>
+<div class="pilot-actions"><button class="btn" type="submit">대기명단 신청 →</button><button class="btn ghost" id="sandboxBtn" type="button">샌드박스 테스트 결제</button></div>
+<p id="pilotMsg" role="status"></p><p id="sandboxMsg" role="status"></p>
+</form>
 </div></div></section>
 
 <footer><div class="wrap">
@@ -293,5 +304,15 @@ const t=document.querySelector('pre.on').innerText;
 try{await navigator.clipboard.writeText(t);e.target.textContent='복사됨 ✓';}
 catch(_){e.target.textContent='복사 실패';}
 setTimeout(()=>e.target.textContent='복사',1600);};
+
+const API='https://api.citro.cc';
+document.getElementById('waitlistForm').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('pilotMsg');m.textContent='신청 중…';
+try{const r=await fetch(API+'/v1/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('pilotEmail').value,pilotConsent:document.getElementById('pilotConsent').checked,privacyConsent:document.getElementById('privacyConsent').checked})});
+const d=await r.json();if(!r.ok)throw new Error(d.message||'신청 실패');m.textContent=d.message;e.target.reset();}
+catch(_){m.textContent='아직 신청 서버 연결 전이에요. 잠시 후 다시 시도해 주세요.';}});
+document.getElementById('sandboxBtn').onclick=async()=>{const m=document.getElementById('sandboxMsg');const id=crypto.randomUUID();m.textContent='테스트 결제 시작… 실제 결제는 일어나지 않아요.';
+const send=event=>fetch(API+'/v1/sandbox/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,event})}).catch(()=>null);
+await send('started');await new Promise(r=>setTimeout(r,700));await send('completed');
+m.textContent='✓ 샌드박스 테스트 결제 완료 · 실제 결제 없음';};
 </script>
 </body></html>
