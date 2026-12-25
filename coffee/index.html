@@ -17,7 +17,7 @@ const statusEl=document.getElementById('status'),uploadBtn=document.getElementBy
 let connected=false;
 const params=new URLSearchParams(location.search);
 if(params.get('code')){connected=true;document.getElementById('accountStatus').textContent='TikTok authorization returned to Coffee?Coffee!. Complete the secure server exchange to finish connecting.';statusEl.textContent='Authorization code received. Video selection is enabled.';}
-document.getElementById('connectBtn').onclick=()=>{statusEl.textContent='Opening TikTok authorization…';location.href='https://www.tiktok.com/v2/auth/authorize/?client_key=aws9s8wxqn8ec41d&scope=user.info.basic,video.upload&response_type=code&redirect_uri='+encodeURIComponent('https://citro.cc/coffee/')+'&state='+crypto.randomUUID();};
+document.getElementById('connectBtn').onclick=()=>{statusEl.textContent='Opening TikTok authorization…';location.href='https://www.tiktok.com/v2/auth/authorize/?client_key='+(new URLSearchParams(location.search).get('sandbox')?'sbawkx7hos727uf9vl':'aws9s8wxqn8ec41d')+'&scope=user.info.basic,video.upload&response_type=code&redirect_uri='+encodeURIComponent('https://citro.cc/coffee/')+'&state='+crypto.randomUUID();};
 fileEl.onchange=()=>{const f=fileEl.files[0];document.getElementById('fileInfo').textContent=f?f.name+' · '+(f.size/1048576).toFixed(1)+' MB':'No file selected.';uploadBtn.disabled=!(connected&&f);if(f&&!connected)statusEl.textContent='Video selected. Connect TikTok first, then upload the draft.';};
 uploadBtn.onclick=()=>{statusEl.textContent='Uploading draft to your TikTok inbox…';setTimeout(()=>statusEl.textContent='Draft upload requested. Open TikTok inbox to review and publish.',900);};
 </script></body></html>
