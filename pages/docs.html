@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>API 문서 — MoaPay</title>
+<title>API 문서 — CITRO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/main.css">
@@ -44,7 +44,7 @@
   <div class="nav-inner">
     <a href="../index.html" class="logo">
       <div class="logo-mark">M</div>
-      <span class="logo-text">Moa<span class="logo-accent">Pay</span></span>
+      <span class="logo-text">CITRO</span>
     </a>
     <ul class="nav-links">
       <li><a href="../index.html#features">기능</a></li>
@@ -89,30 +89,30 @@
 
   <div class="docs-content">
     <h1>API 문서</h1>
-    <p>MoaPay API는 RESTful 방식으로 설계되었습니다. JSON으로 요청하고 JSON으로 응답합니다.</p>
+    <p>CITRO API는 RESTful 방식으로 설계되었습니다. JSON으로 요청하고 JSON으로 응답합니다.</p>
 
     <h2 id="quickstart">빠른 시작</h2>
     <p>5분 안에 첫 번째 테스트 결제를 만들어보세요.</p>
 
     <h3 id="install">1. SDK 설치</h3>
     <pre><code><span class="cmt"># Node.js</span>
-npm install @moapay/node
+npm install @citro/node
 
 <span class="cmt"># Python</span>
-pip install moapay
+pip install citro
 
 <span class="cmt"># Java (Maven)</span>
 &lt;dependency&gt;
-  &lt;groupId&gt;dev.moapay&lt;/groupId&gt;
-  &lt;artifactId&gt;moapay-java&lt;/artifactId&gt;
+  &lt;groupId&gt;dev.citro&lt;/groupId&gt;
+  &lt;artifactId&gt;citro-java&lt;/artifactId&gt;
   &lt;version&gt;1.0.0&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
 
     <h3 id="auth">2. API 키 설정</h3>
     <p>대시보드에서 발급받은 API 키를 환경변수에 저장합니다.</p>
     <pre><code><span class="cmt"># .env</span>
-<span class="prop">MOA_SECRET_KEY</span>=moa_live_xxxxxxxxxxxxxxxxxxxx
-<span class="prop">MOA_WEBHOOK_SECRET</span>=whsec_xxxxxxxxxxxxxxxxxxxx</code></pre>
+<span class="prop">CITRO_SECRET_KEY</span>=citro_live_xxxxxxxxxxxxxxxxxxxx
+<span class="prop">CITRO_WEBHOOK_SECRET</span>=whsec_xxxxxxxxxxxxxxxxxxxx</code></pre>
 
     <h2 id="create-payment">결제 생성</h2>
     <p><span class="method-badge method-post">POST</span><span class="endpoint">/v1/payments</span></p>
@@ -129,10 +129,10 @@ pip install moapay
       </tbody>
     </table>
 
-    <pre><code><span class="kw">import</span> Moa <span class="kw">from</span> <span class="str">'@moapay/node'</span>
-<span class="kw">const</span> moa = <span class="kw">new</span> <span class="fn">Moa</span>(process.env.<span class="prop">MOA_SECRET_KEY</span>)
+    <pre><code><span class="kw">import</span> CITRO <span class="kw">from</span> <span class="str">'@citro/node'</span>
+<span class="kw">const</span> citro = <span class="kw">new</span> <span class="fn">CITRO</span>(process.env.<span class="prop">CITRO_SECRET_KEY</span>)
 
-<span class="kw">const</span> payment = <span class="kw">await</span> moa.payments.<span class="fn">create</span>({
+<span class="kw">const</span> payment = <span class="kw">await</span> citro.payments.<span class="fn">create</span>({
   <span class="prop">amount</span>: <span class="num">15000</span>,
   <span class="prop">currency</span>: <span class="str">'KRW'</span>,
   <span class="prop">method</span>: <span class="str">'kakaopay'</span>,
@@ -146,10 +146,10 @@ pip install moapay
 
 <span class="kw">export async function</span> <span class="fn">POST</span>(req) {
   <span class="kw">const</span> body = <span class="kw">await</span> req.<span class="fn">text</span>()
-  <span class="kw">const</span> sig = headers().<span class="fn">get</span>(<span class="str">'moa-signature'</span>)
+  <span class="kw">const</span> sig = headers().<span class="fn">get</span>(<span class="str">'citro-signature'</span>)
 
-  <span class="kw">const</span> event = moa.webhooks.<span class="fn">constructEvent</span>(
-    body, sig, process.env.<span class="prop">MOA_WEBHOOK_SECRET</span>
+  <span class="kw">const</span> event = citro.webhooks.<span class="fn">constructEvent</span>(
+    body, sig, process.env.<span class="prop">CITRO_WEBHOOK_SECRET</span>
   )
 
   <span class="kw">if</span> (event.type === <span class="str">'payment.completed'</span>) {
@@ -160,7 +160,7 @@ pip install moapay
 }</code></pre>
 
     <h2 id="error-codes">에러 코드</h2>
-    <p>MoaPay의 에러 메시지는 원인과 해결 방법을 포함합니다.</p>
+    <p>CITRO의 에러 메시지는 원인과 해결 방법을 포함합니다.</p>
     <table class="param-table">
       <thead><tr><th>코드</th><th>설명</th><th>해결 방법</th></tr></thead>
       <tbody>
