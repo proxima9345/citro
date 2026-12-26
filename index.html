@@ -152,6 +152,34 @@ footer{border-top:1px solid var(--line);padding:52px 0 60px;color:var(--sub);fon
 @media(max-width:640px){nav a:not(.cta){display:none}.hero{padding:72px 0 64px}section{padding:64px 0}
 .btn{padding:15px 26px}.btn.ghost{margin-left:0;margin-top:10px}.dash-main .amt{font-size:30px}pre{font-size:13px;padding:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}.rv{opacity:1;transform:none}}
+
+/* identity gradient + readability */
+:root{--ink:#2b1608;--grad:linear-gradient(115deg,#ffffff 0%,#fff6c9 18%,#ffd60a 38%,#ff9f2e 62%,#ff6a00 84%,#e64a00 100%);
+--grad-soft:linear-gradient(115deg,#ffffff,#fff3c4 45%,#ffe0b3)}
+body{color:#2b1608}
+.btn{background:#b63c00;color:#fff;box-shadow:0 14px 34px rgba(182,60,0,.35)}
+.btn:hover{background:#9c3200}
+.card,.node,.step,.panel,.idx,.master{background:rgba(255,255,255,.88);box-shadow:0 12px 34px rgba(90,45,0,.10)}
+.card p,.node p,.step p,.lead,.hero p{color:#5b4232}
+
+.hero{color:#2b1608;background:linear-gradient(160deg,#ffffff 0%,#fff6c9 26%,#ffd60a 52%,#ff9f2e 78%,#ff6a00 100%)}
+.hero p.sub{color:#4a2c14}.hero .note{color:#5b3a1a}
+.hero .badge{background:rgba(255,255,255,.75);border-color:rgba(182,60,0,.25);color:#7a2d00}
+.hero .btn.ghost{background:rgba(255,255,255,.8);color:#2b1608;border-color:rgba(182,60,0,.3)}
+h1 .hl,h2 .hl{background:linear-gradient(115deg,#e64a00,#b63c00);-webkit-background-clip:text;background-clip:text}
+.eyebrow{color:#b63c00}
+
+/* glassmorphism over identity gradient */
+body{background:linear-gradient(165deg,#ffffff 0%,#fff6c9 22%,#ffd60a 45%,#ff9f2e 72%,#ff6a00 100%);background-attachment:fixed;min-height:100vh}
+.card,.node,.step,.panel,.idx,.master,.faq details,.disclaimer,.cta-box{
+ background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+ border:1px solid rgba(255,255,255,.75);box-shadow:0 16px 40px rgba(120,55,0,.16)}
+.card:hover{background:rgba(255,255,255,.85)}
+section,.flow-sec{background:transparent}
+.code-sec{background:rgba(20,10,4,.88);backdrop-filter:blur(10px)}
+header{background:rgba(255,255,255,.55);backdrop-filter:blur(16px) saturate(1.4)}
+footer{border-top-color:rgba(120,55,0,.2)}
+input,select{background:rgba(255,255,255,.85)}
 </style></head><body>
 <header><div class="wrap">
 <a class="logo" href="/"><span class="mark">C</span><span>CITRO<small>CITRO.CC</small></span></a>
@@ -313,18 +341,53 @@ tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('on',x===b));
 document.querySelectorAll('pre').forEach(p=>p.classList.toggle('on',p.id==='tab-'+b.dataset.t));});
 document.getElementById('copyBtn').onclick=async e=>{
 const t=document.querySelector('pre.on').innerText;
-try{await navigator.clipboard.writeText(t);e.target.textContent='복사됨 ✓';}
-catch(_){e.target.textContent='복사 실패';}
-setTimeout(()=>e.target.textContent='복사',1600);};
+try{await navigator.clipboard.writeText(t);e.target.textContent=window.__t('복사됨 ✓','Copied ✓');}
+catch(_){e.target.textContent=window.__t('복사 실패','Copy failed');}
+setTimeout(()=>e.target.textContent=window.__t('복사','Copy'),1600);};
 
 const API='https://api.citro.cc';
-document.getElementById('waitlistForm').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('pilotMsg');m.textContent='신청 중…';
+document.getElementById('waitlistForm').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('pilotMsg');m.textContent=window.__t('신청 중…','Submitting…');
 try{const r=await fetch(API+'/v1/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('pilotEmail').value,pilotConsent:document.getElementById('pilotConsent').checked,privacyConsent:document.getElementById('privacyConsent').checked})});
 const d=await r.json();if(!r.ok)throw new Error(d.message||'신청 실패');m.textContent=d.message;e.target.reset();}
-catch(_){m.textContent='아직 신청 서버 연결 전이에요. 잠시 후 다시 시도해 주세요.';}});
-document.getElementById('sandboxBtn').onclick=async()=>{const m=document.getElementById('sandboxMsg');const id=crypto.randomUUID();m.textContent='테스트 결제 시작… 실제 결제는 일어나지 않아요.';
+catch(_){m.textContent=window.__t('아직 신청 서버 연결 전이에요. 잠시 후 다시 시도해 주세요.','The application server is not connected yet. Please try again shortly.');}});
+document.getElementById('sandboxBtn').onclick=async()=>{const m=document.getElementById('sandboxMsg');const id=crypto.randomUUID();m.textContent=window.__t('테스트 결제 시작… 실제 결제는 일어나지 않아요.','Starting test payment… No real payment will occur.');
 const send=event=>fetch(API+'/v1/sandbox/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,event})}).catch(()=>null);
 await send('started');await new Promise(r=>setTimeout(r,700));await send('completed');
-m.textContent='✓ 샌드박스 테스트 결제 완료 · 실제 결제 없음';};
+m.textContent=window.__t('✓ 샌드박스 테스트 결제 완료 · 실제 결제 없음','✓ Sandbox test payment complete · No real payment');};
+</script>
+
+<script>
+(function(){
+const MAP={"CITRO — 한국 개발자를 위한 결제 API": "CITRO — Payment API for developers in Korea", "기능": "Features", "구조": "How it works", "개발자": "Developers", "Agio 무료 도구": "Agio free tool", "파일럿 신청": "Apply for pilot", "파일럿 모집 중 · citro.cc": "Pilot now open · citro.cc", "결제 연동,": "Payment integration,", "며칠이 아니라 몇 시간": "in hours, not days", "이면 돼요": "", "CITRO는 기존 PG 위에 얹는 결제 오케스트레이션 API예요. PG마다 다른 연동·웹훅·정산을 하나의 API로 정리해서, 개발자는 제품에만 집중할 수 있어요.": "CITRO is a payment orchestration API that sits on top of existing payment gateways. It unifies each gateway's integration, webhooks, and settlement into one API, so developers can focus on their product.", "파일럿 신청하기 →": "Apply for the pilot →", "코드 먼저 보기": "See the code first", "자금은 CITRO가 보유하지 않아요. 결제 승인과 정산은 기존 PG가 수행합니다.": "CITRO never holds funds. Payment approval and settlement are handled by existing gateways.", "오늘 결제": "Payments today", "▲ 어제보다 18.2% · 성공률 99.4%": "▲ 18.2% vs yesterday · 99.4% success", "결제 승인": "Payment approved", "· ₩9,900 · 카드": "· ₩9,900 · Card", "웹훅 전달 완료": "Webhook delivered", "서명 검증 통과 · 0.4초": "Signature verified · 0.4s", "중복 요청 차단": "Duplicate blocked", "멱등성 키로 1회만 처리": "Processed once via idempotency key", "정산 대사 일치": "Settlement matched", "PG 내역과 자동 대조 완료": "Auto-reconciled with gateway records", "결제에서 제일 귀찮은 것들,": "The most annoying parts of payments,", "이미 만들어 뒀어요": "already built for you", "계약 전에 샌드박스부터. 실패 케이스까지 재현해 보면서 연동을 끝내세요.": "Start in the sandbox before any contract. Reproduce failure cases and finish your integration.", "샌드박스 키 즉시 발급": "Instant sandbox keys", "가입하면 테스트 키부터 받아요. 실제 PG 계약·심사 전에도 결제 흐름 전체를 개발하고 검증할 수 있어요.": "Get test keys as soon as you sign up. Build and verify the full payment flow before any gateway contract or review.", "웹훅 서명 검증": "Webhook signature verification", "HMAC 서명과 타임스탬프 검증으로 위조·재생 공격을 막아요. 실패하면 자동 재시도까지 해요.": "HMAC signatures and timestamp checks block forgery and replay attacks, with automatic retries on failure.", "멱등성 보장": "Idempotency guaranteed", "같은 요청을 두 번 보내도 결제는 한 번만 일어나요. 네트워크 재시도 때문에 중복 결제가 생기지 않아요.": "Send the same request twice and the payment still happens once. Network retries never double-charge.", "패스키 로그인": "Passkey sign-in", "비밀번호 없이 생체인증으로 로그인해요. 피싱 사이트에서는 패스키가 동작하지 않아 계정 탈취를 막아요.": "Sign in with biometrics, no password. Passkeys don't work on phishing sites, so accounts stay safe.", "하나의 API, 여러 PG": "One API, many gateways", "PG를 바꿔도 연동 코드는 그대로예요. 어댑터가 PG별 차이를 흡수합니다.": "Switch gateways without changing your integration code. Adapters absorb each gateway's differences.", "정산 리포트·대사": "Settlement reports & reconciliation", "PG 정산 내역을 한 화면에서 확인하고, 우리 주문과 자동으로 맞춰 봐요.": "See gateway settlement records in one place, matched automatically against your orders.", "돈은 PG가,": "Gateways handle the money,", "귀찮은 건 CITRO가": "CITRO handles the hassle", "자금을 보유하지 않기 때문에 가볍게 시작할 수 있어요. 승인·정산은 PG가, 연동·웹훅·리포트는 CITRO가 맡아요.": "Because CITRO never holds funds, you can start light. Gateways handle approval and settlement; CITRO handles integration, webhooks, and reports.", "우리 서비스": "Your service", "주문 생성 후 CITRO API 한 번 호출": "Create an order, call the CITRO API once", "멱등성 · 웹훅 서명 · 재시도": "Idempotency · Webhook signatures · Retries", "정산 리포트 · 감사 로그": "Settlement reports · Audit logs", "기존 PG": "Existing gateway", "결제 승인 · 자금 정산": "Payment approval · Settlement", "계약·심사는 PG 기준": "Contract & review per gateway", "결제 생성,": "Creating a payment,", "이만큼이면 끝": "that's all it takes", "멱등성 키 하나로 중복 결제를 막고, 결과는 서명된 웹훅으로 받아요.": "One idempotency key prevents duplicate charges; results arrive via signed webhooks.", "복사": "Copy", "# 샌드박스 키로 바로 테스트": "# Test right away with a sandbox key", "테스트/라이브 키 분리": "Separate test/live keys", "웹훅 HMAC 서명": "Webhook HMAC signatures", "자동 재시도 큐": "Automatic retry queue", "감사 로그": "Audit logs", "시작은": "Getting started", "이렇게": "is simple", "실결제 전환은 PG 계약·심사 이후에 진행돼요. 그 전까지는 샌드박스에서 전부 검증할 수 있어요.": "Live payments start after your gateway contract and review. Until then, verify everything in the sandbox.", "이메일로 신청하면 샌드박스 키와 문서를 보내 드려요.": "Apply by email and we'll send sandbox keys and docs.", "샌드박스 연동": "Sandbox integration", "테스트 결제로 성공·실패·웹훅까지 전부 재현해 보세요.": "Reproduce successes, failures, and webhooks with test payments.", "PG 연결 후 실결제": "Go live with your gateway", "PG 계약이 끝나면 라이브 키로 전환해 실제 결제를 받아요.": "Once your gateway contract is done, switch to live keys and accept real payments.", "자주 묻는 질문": "Frequently asked questions", "궁금한 건 신청 메일에 함께 적어 주셔도 좋아요.": "Feel free to include questions in your application email.", "CITRO가 PG인가요?": "Is CITRO a payment gateway?", "아니에요. CITRO는 자금을 보유하거나 정산하지 않습니다. 결제 승인과 정산은 기존 PG가 수행하고, CITRO는 그 위에서 연동·웹훅·리포트를 정리하는 오케스트레이션 레이어예요.": "No. CITRO does not hold or settle funds. Approval and settlement are handled by existing gateways; CITRO is the orchestration layer that organizes integration, webhooks, and reports on top.", "심사 없이 바로 실결제를 받을 수 있나요?": "Can I accept live payments without review?", "아니요. 실결제는 PG 계약과 심사를 거친 뒤에 가능해요. CITRO가 줄여 주는 건 심사 과정이 아니라, 그 전후의 개발·운영 작업이에요.": "No. Live payments require a gateway contract and review. CITRO reduces the development and operations work around that process, not the review itself.", "수수료는 얼마인가요?": "What are the fees?", "아직 확정 전이에요. 파일럿 참여자와 함께 가격 모델을 검증하고 있어서, 확정되지 않은 수수료를 약속하지 않아요. PG 수수료는 PG 계약 조건을 따릅니다.": "Not finalized yet. We're validating the pricing model with pilot participants, so we won't promise unconfirmed fees. Gateway fees follow your gateway contract.", "어떤 PG를 지원하나요?": "Which gateways are supported?", "파일럿 단계에서 우선순위를 정해 어댑터를 늘려 가고 있어요. 쓰시는 PG가 있으면 신청 메일에 적어 주세요.": "We're adding adapters by priority during the pilot. Tell us which gateway you use in your application email.", "보안은 어떻게 하나요?": "How is security handled?", "API 키는 해시로만 저장하고 테스트/라이브를 분리해요. 웹훅은 HMAC 서명으로 검증하고, 대시보드는 패스키 로그인을 지원합니다.": "API keys are stored only as hashes, with test and live separated. Webhooks are verified with HMAC signatures, and the dashboard supports passkey sign-in.", "CITRO가 제공하는 무료 도구,": "A free tool from CITRO,", "시장 심리 게이지와 주요 지수, 가격 알림을 가입 없이 무료로 확인하세요. 정보 제공 전용 도구예요.": "Check the market sentiment gauge, major indexes, and price alerts for free, no sign-up. Information only.", "시장 레짐 게이지": "Market regime gauge", "지수 등락과 VIX를 합친 심리 지수로 오늘 시장 분위기를 한눈에 봐요.": "A sentiment index combining index moves and the VIX, so you can see today's market mood at a glance.", "가격 알림": "Price alerts", "관심 종목과 조건을 저장하면 현재가 대비 도달 여부를 표시해요.": "Save a ticker and condition, and see whether the current price has reached it.", "거장 포트폴리오 소개": "Legendary portfolios", "공개 공시로 알려진 대표 투자자들의 운용 방식을 소개해요.": "How well-known investors manage money, based on public filings.", "Agio 무료로 써 보기 →": "Try Agio for free →", "파일럿으로 먼저 써 보세요": "Be first to try the pilot", "인디 개발자, 소규모 SaaS, 디지털 상품 판매자를 우선 모집하고 있어요. 샌드박스 키부터 바로 드려요.": "We're prioritizing indie developers, small SaaS teams, and digital product sellers. Sandbox keys come first.", "이메일": "Email", "파일럿 인터뷰에 참여할 의향이 있어요. (선택)": "I'm willing to join a pilot interview. (Optional)", "이메일과 인터뷰 동의 여부를 파일럿 안내 목적으로만 수집하는 데 동의해요. 자동 연락은 보내지 않아요.": "I agree that my email and interview consent will be collected only for pilot updates. No automated outreach.", "대기명단 신청 →": "Join the waitlist →", "샌드박스 테스트 결제": "Sandbox test payment", "CITRO는 결제 오케스트레이션 API입니다. 자금을 보유·정산하지 않으며, 결제 승인과 정산은 제휴 PG가 수행합니다. 실결제는 PG 계약·심사 후 가능합니다.": "CITRO is a payment orchestration API. It does not hold or settle funds; approval and settlement are handled by partner gateways. Live payments are available after gateway contract and review.", "이용약관": "Terms", "개인정보처리방침": "Privacy", "Agio — CITRO가 제공하는 무료 시장 정보 도구": "Agio — Free market information tool from CITRO", "CITRO가 제공하는 무료 도구": "A free tool from CITRO", "시장 게이지": "Market gauge", "거장 포트폴리오": "Legendary portfolios", "무료 · 가입 없이 바로 사용": "Free · No sign-up needed", "오늘 시장 분위기,": "Today's market mood,", "게이지 하나로": "in one gauge", "확인하세요": "", "Agio는 CITRO가 무료로 제공하는 시장 정보 도구예요.": "Agio is a free market information tool from CITRO.", "주요 지수와 시장 심리, 가격 알림까지 한 화면에서 봐요.": "Major indexes, market sentiment, and price alerts on one screen.", "지수 등락과 VIX 변동성을 합친 Agio 자체 심리 지수예요. 0에 가까울수록 공포, 100에 가까울수록 탐욕 구간이에요.": "Agio's own sentiment index combining index moves and VIX volatility. Near 0 means fear; near 100 means greed.", "불러오는 중…": "Loading…", "0 극단적 공포": "0 Extreme fear", "25 공포": "25 Fear", "50 중립": "50 Neutral", "75 탐욕": "75 Greed", "100 극단적 탐욕": "100 Extreme greed", "시세를 불러오고 있어요.": "Loading market data.", "종목 티커와 조건을 저장하면, 이 페이지를 열 때 현재가와 비교해 도달 여부를 표시해요. 알림은 이 브라우저에만 저장돼요. 실시간 푸시 알림은 다음 단계에서 제공할 예정이에요.": "Save a ticker and condition, and when you open this page it compares against the current price. Alerts are stored only in this browser. Real-time push alerts are planned for a later step.", "이상 도달": "Reaches or above", "이하 도달": "Reaches or below", "알림 추가": "Add alert", "한국 종목은": "For Korean stocks, use an exchange suffix like", "(삼성전자)처럼 거래소 접미사를 붙여 주세요. 가격 확인은 공개 시세 기준이라 지연될 수 있어요.": "(Samsung Electronics). Prices come from public data and may be delayed.", "공개 공시(13F 등)로 알려진 대표 투자자들의 운용 방식 소개예요. 아래 종목은 이해를 돕는 예시이며, 현재 보유 여부와 다를 수 있어요. 따라 사라는 뜻이 아니에요.": "How well-known investors manage money, based on public filings such as 13F. The tickers below are examples for understanding and may not reflect current holdings. This is not a suggestion to copy them.", "버크셔 해서웨이": "Berkshire Hathaway", "워런 버핏": "Warren Buffett", "이해할 수 있는 사업을 적정 가격에 사서 오래 보유하는 가치투자. 현금 비중과 자사주 매입 규모도 함께 봐요.": "Value investing: buy understandable businesses at fair prices and hold them for a long time, while watching cash levels and buybacks.", "예시 공개 보유: Apple, American Express, Coca-Cola": "Example disclosed holdings: Apple, American Express, Coca-Cola", "출처: SEC 13F 공시": "Source: SEC 13F filings", "브리지워터": "Bridgewater", "레이 달리오": "Ray Dalio", "자산군을 나눠 어떤 경제 환경에서도 버티는 올웨더식 분산. 리스크를 자산별로 균형 있게 배분해요.": "All-weather diversification across asset classes, balancing risk so the portfolio can weather any economic environment.", "예시 구성 자산: 주식·장기채·중기채·금·원자재": "Example assets: stocks, long-term bonds, intermediate bonds, gold, commodities", "출처: 공개 저서·인터뷰": "Source: published books and interviews", "피터 린치": "Peter Lynch", "마젤란 펀드": "Magellan Fund", "일상에서 발견한 기업을 직접 조사해 투자하는 방식. 성장성과 가격의 균형(PEG)을 중시했어요.": "Researching companies you encounter in everyday life, with an emphasis on the balance between growth and price (PEG).", "예시 관점: 생활 속 소비재·소매 기업": "Example focus: everyday consumer and retail companies", "출처: 공개 저서 「전설로 떠나는 월가의 영웅」": "Source: the published book “One Up on Wall Street”", "꼭 읽어 주세요.": "Please read this.", "CITRO 홈": "CITRO home", "© 2026 CITRO · Agio는 CITRO가 제공하는 무료 프로그램입니다.": "© 2026 CITRO · Agio is a free program provided by CITRO."},PH={"you@example.com": "you@example.com", "티커 예: AAPL, 005930.KS": "Ticker e.g. AAPL, 005930.KS", "목표 가격": "Target price"};
+let lang=localStorage.getItem('citro_lang')||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
+window.__lang=lang;
+window.__t=(ko,en)=>window.__lang==='ko'?ko:en;
+function apply(){
+ document.documentElement.lang=lang;
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(n=>{
+   if(n.parentElement&&['SCRIPT','STYLE'].includes(n.parentElement.tagName))return;
+   if(n.__ko===undefined)n.__ko=n.nodeValue;
+   const key=n.__ko.trim();
+   if(lang==='en'&&key in MAP)n.nodeValue=n.__ko.replace(key,MAP[key]);
+   else n.nodeValue=n.__ko;
+ });
+ document.querySelectorAll('[placeholder]').forEach(el=>{
+   if(el.__koPh===undefined)el.__koPh=el.placeholder;
+   el.placeholder=(lang==='en'&&PH[el.__koPh])?PH[el.__koPh]:el.__koPh;
+ });
+ if(document.title&&MAP[document.__koTitle||document.title]){document.__koTitle=document.__koTitle||document.title;document.title=lang==='en'?MAP[document.__koTitle]:document.__koTitle;}
+ const btn=document.getElementById('langToggle');if(btn)btn.textContent=lang==='ko'?'EN':'한국어';
+ window.__lang=lang;
+ document.dispatchEvent(new CustomEvent('citro-lang',{detail:lang}));
+}
+const nav=document.querySelector('header nav');
+if(nav){const b=document.createElement('button');b.id='langToggle';b.type='button';
+ b.style.cssText='margin-left:18px;font:inherit;font-size:13.5px;font-weight:800;padding:7px 13px;border-radius:999px;border:1.5px solid #e8c39a;background:rgba(255,255,255,.85);color:#2b1608;cursor:pointer';
+ b.onclick=()=>{lang=lang==='ko'?'en':'ko';localStorage.setItem('citro_lang',lang);apply();};
+ nav.appendChild(b);}
+apply();
+})();
 </script>
 </body></html>
