@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CITRO Dashboard</title>
+<meta name="description" content="CITRO 가맹점 대시보드 — API 키, 결제, 웹훅 이벤트 관리">
+<meta name="theme-color" content="#ff8a00">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd60a'/%3E%3Cstop offset='1' stop-color='%23ff6a00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Ctext x='50' y='72' font-size='62' font-weight='900' text-anchor='middle' fill='%232b1608' font-family='Arial'%3EC%3C/text%3E%3C/svg%3E">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#2b1608;--sub:#5b4232;--o1:#ffd60a;--o2:#ff9f2e;--o3:#ff6a00;--deep:#b63c00;
+--grad:linear-gradient(115deg,var(--o1),var(--o2) 48%,var(--o3))}
+body{font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+color:var(--ink);line-height:1.55;min-height:100vh;
+background:linear-gradient(160deg,#ffffff 0%,#fff3c4 28%,#ffd60a 52%,#ff9f2e 76%,#ff6a00 100%) fixed}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-weight:900;box-shadow:0 6px 16px rgba(182,60,0,.35)}
+.logo small{display:block;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.5px}
+.lang button{border:1px solid rgba(43,22,8,.25);background:rgba(255,255,255,.55);padding:7px 14px;border-radius:999px;font-weight:800;cursor:pointer;color:var(--ink)}
+.lang button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.card{background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+border:1px solid rgba(255,255,255,.65);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 18px 44px rgba(120,45,0,.16)}
+.card h2{font-size:18px;margin-bottom:6px}
+.card p.sub{color:var(--sub);font-size:14px;margin-bottom:14px}
+.badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:800;background:#fff3c4;color:#7a3c00;border:1px solid #ffd60a}
+.badge.live{background:#e6f7ec;color:#0c6b34;border-color:#7fd6a4}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.7);border-radius:16px;padding:16px}
+.stat .lbl{font-size:13px;font-weight:700;color:var(--sub)}
+.stat .val{font-size:27px;font-weight:900;letter-spacing:-.5px}
+label{display:block;font-size:13px;font-weight:800;margin:10px 0 5px}
+input,select{width:100%;padding:11px 13px;border:1px solid rgba(43,22,8,.22);border-radius:12px;background:rgba(255,255,255,.85);font-size:14.5px;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--deep);color:#fff;border:none;font-weight:800;font-size:15px;padding:12px 22px;border-radius:13px;cursor:pointer;margin-top:14px}
+.btn:hover{background:#933000}
+.btn.ghost{background:rgba(255,255,255,.6);color:var(--ink);border:1px solid rgba(43,22,8,.25)}
+.btn.small{padding:7px 14px;font-size:13.5px;margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--sub);font-size:12.5px;padding:8px 6px;border-bottom:1px solid rgba(43,22,8,.14)}
+td{padding:9px 6px;border-bottom:1px solid rgba(43,22,8,.07);vertical-align:top}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:rgba(255,243,196,.8);padding:2px 7px;border-radius:7px;word-break:break-all}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800}
+.pill.ok{background:#e6f7ec;color:#0c6b34}.pill.bad{background:#fde8e8;color:#a11}.pill.wait{background:#fff3c4;color:#7a3c00}.pill.rev{background:#eee;color:#666}
+.secret{background:#2b1608;color:#ffd60a;border-radius:14px;padding:16px;margin-top:14px;display:none}
+.secret code{background:transparent;color:#ffd60a;font-size:14px}
+.msg{margin-top:12px;font-size:14px;font-weight:700;display:none}
+.msg.err{color:#a11}.msg.ok{color:#0c6b34}
+footer{color:var(--sub);font-size:13px;text-align:center;margin-top:8px}
+a{color:var(--deep);font-weight:700}
+</style></head>
+<body><div class="wrap">
+<header>
+  <div class="logo"><span class="mark">C</span><span>CITRO<small data-i18n="dash">DASHBOARD</small></span></div>
+  <div class="lang"><button id="lang-ko">한국어</button> <button id="lang-en">EN</button></div>
+</header>
+
+<div class="card">
+  <span class="badge" id="mode-badge"></span>
+  <h2 style="margin-top:10px" data-i18n="connectTitle"></h2>
+  <p class="sub" data-i18n="connectSub"></p>
+  <div class="row">
+    <div><label data-i18n="apiBase"></label><input id="api-base" placeholder="https://api.example.com"></div>
+    <div><label data-i18n="jwt"></label><input id="jwt" type="password" autocomplete="off" placeholder="eyJ..."></div>
+  </div>
+  <button class="btn" id="connect"></button>
+  <button class="btn ghost" id="demo"></button>
+  <div class="msg" id="connect-msg"></div>
+</div>
+
+<div class="card">
+  <h2 data-i18n="statsTitle"></h2>
+  <div class="grid" id="stats"></div>
+</div>
+
+<div class="card">
+  <h2 data-i18n="keysTitle"></h2>
+  <p class="sub" data-i18n="keysSub"></p>
+  <div id="keys"></div>
+  <div class="row">
+    <div><label data-i18n="keyName"></label><input id="key-name" placeholder="my-server"></div>
+    <div><label data-i18n="keyEnv"></label>
+      <select id="key-env"><option value="test">test</option><option value="live">live</option></select></div>
+  </div>
+  <button class="btn" id="issue"></button>
+  <div class="secret" id="secret-box"><div data-i18n="secretOnce"></div><code id="secret-val"></code></div>
+  <div class="msg" id="keys-msg"></div>
+</div>
+
+<div class="card">
+  <h2 data-i18n="paymentsTitle"></h2>
+  <div id="payments"></div>
+</div>
+
+<div class="card">
+  <h2 data-i18n="eventsTitle"></h2>
+  <p class="sub" data-i18n="eventsSub"></p>
+  <div id="events"></div>
+</div>
+
+<footer><span data-i18n="foot"></span> · <a href="/docs/">Docs</a> · <a href="/">citro.cc</a></footer>
+</div>
+<script>
+const T={
+ko:{dash:"대시보드",connectTitle:"백엔드 연결",connectSub:"백엔드가 아직 배포 전이라 기본은 데모 모드예요. 배포 후 API 주소와 로그인 토큰(JWT)을 넣으면 실제 데이터로 바뀝니다. 토큰은 이 브라우저에만 저장돼요.",
+apiBase:"API 주소",jwt:"로그인 토큰 (JWT)",connect:"연결하기",demo:"데모 모드로 보기",
+demoBadge:"데모 모드 — 예시 데이터",liveBadge:"연결됨 — 실제 데이터",
+statsTitle:"오늘 요약",todayRevenue:"오늘 매출",todayCount:"오늘 결제",todayRefund:"오늘 환불",conv:"완료율 (30일)",
+keysTitle:"API 키",keysSub:"키 발급·폐기는 민감한 작업이라 최근 5분 내 TOTP/복구 코드 재인증(step-up)이 필요해요. 키 원문은 발급할 때 한 번만 보여요.",
+keyName:"키 이름",keyEnv:"환경",issue:"키 발급",secretOnce:"지금 복사하세요. 다시 볼 수 없어요:",
+revoke:"폐기",revoked:"폐기됨",active:"사용 중",lastUsed:"마지막 사용",never:"없음",
+paymentsTitle:"최근 결제",eventsTitle:"웹훅 이벤트",eventsSub:"결제 생성/완료/실패/취소 때마다 발행되고, 서명과 함께 재시도 전송돼요.",
+thId:"ID",thAmount:"금액",thStatus:"상태",thWhen:"시각",thType:"이벤트",thDelivery:"전송",
+delivered:"전송 완료",failed:"실패",pending:"대기",
+needConnect:"먼저 백엔드에 연결하세요. 데모 모드에서는 발급이 안 돼요.",
+stepUp:"재인증이 필요해요. 로그인 후 TOTP/복구 코드로 step-up을 먼저 하세요.",
+connFail:"연결 실패: ",connOk:"연결됐어요. 실제 데이터를 불러왔어요.",
+foot:"CITRO는 자금을 보유·정산하지 않아요. 정산은 연동된 PG가 수행합니다"},
+en:{dash:"DASHBOARD",connectTitle:"Connect backend",connectSub:"The backend is not deployed yet, so demo mode is the default. After deployment, enter the API base URL and your login token (JWT) to load real data. The token stays in this browser only.",
+apiBase:"API base URL",jwt:"Login token (JWT)",connect:"Connect",demo:"View demo mode",
+demoBadge:"Demo mode — sample data",liveBadge:"Connected — live data",
+statsTitle:"Today",todayRevenue:"Revenue today",todayCount:"Payments today",todayRefund:"Refunds today",conv:"Completion rate (30d)",
+keysTitle:"API keys",keysSub:"Issuing and revoking keys are sensitive actions and require step-up re-authentication (TOTP / recovery code within 5 minutes). The secret is shown exactly once.",
+keyName:"Key name",keyEnv:"Environment",issue:"Issue key",secretOnce:"Copy it now. It will not be shown again:",
+revoke:"Revoke",revoked:"Revoked",active:"Active",lastUsed:"Last used",never:"Never",
+paymentsTitle:"Recent payments",eventsTitle:"Webhook events",eventsSub:"Emitted on payment created/completed/failed/cancelled and delivered with a signature and retries.",
+thId:"ID",thAmount:"Amount",thStatus:"Status",thWhen:"Time",thType:"Event",thDelivery:"Delivery",
+delivered:"Delivered",failed:"Failed",pending:"Pending",
+needConnect:"Connect the backend first. Issuing is disabled in demo mode.",
+stepUp:"Step-up required. Re-authenticate with TOTP / recovery code first.",
+connFail:"Connection failed: ",connOk:"Connected. Live data loaded.",
+foot:"CITRO never holds or settles funds. Settlement is performed by the connected PG"}
+};
+let lang=localStorage.getItem('citro-lang')||((navigator.language||'ko').startsWith('ko')?'ko':'en');
+let mode='demo';
+const $=id=>document.getElementById(id);
+const demoData={
+stats:{today_revenue:1284000,today_count:42,today_refund:29000,conversion_rate:96.4},
+keys:[{id:'demo-1',environment:'test',name:'my-server',prefix:'citro_test_ab12',scopes:['payments:create','payments:read'],last_used_at:new Date().toISOString(),revoked_at:null},
+{id:'demo-2',environment:'test',name:'old-key',prefix:'citro_test_cd34',scopes:['payments:read'],last_used_at:null,revoked_at:new Date().toISOString()}],
+payments:[{id:'pay_test_DEMO1',amount:29000,currency:'KRW',method:'card',status:'completed',created_at:new Date().toISOString()},
+{id:'pay_test_DEMO2',amount:9900,currency:'KRW',method:'kakaopay',status:'failed',created_at:new Date().toISOString()}],
+events:[{event_type:'payment.completed',created_at:new Date().toISOString(),deliveries:1,delivered:1,failed:0},
+{event_type:'payment.created',created_at:new Date().toISOString(),deliveries:1,delivered:0,failed:0}]};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function won(n){return '₩'+Number(n||0).toLocaleString()}
+function when(s){return s?new Date(s).toLocaleString(lang==='ko'?'ko-KR':'en-US'):'-'}
+function statusPill(s){const c=s==='completed'?'ok':(s==='failed'||s==='refunded')?'bad':'wait';return `<span class="pill ${c}">${esc(s)}</span>`}
+function render(d){
+ const t=T[lang];
+ $('mode-badge').textContent=mode==='demo'?t.demoBadge:t.liveBadge;
+ $('mode-badge').className='badge'+(mode==='live'?' live':'');
+ const s=d.stats||{};
+ $('stats').innerHTML=[[t.todayRevenue,won(s.today_revenue)],[t.todayCount,s.today_count??0],[t.todayRefund,won(s.today_refund)],[t.conv,(s.conversion_rate??0)+'%']]
+  .map(([l,v])=>`<div class="stat"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('');
+ $('keys').innerHTML=`<table><tr><th>${t.thId}</th><th>${t.keyEnv}</th><th>${t.thStatus}</th><th>${t.lastUsed}</th><th></th></tr>`+
+  (d.keys||[]).map(k=>`<tr><td><code>${esc(k.prefix)}…</code><br>${esc(k.name||'')}</td><td>${esc(k.environment)}</td>
+   <td>${k.revoked_at?`<span class="pill rev">${t.revoked}</span>`:`<span class="pill ok">${t.active}</span>`}</td>
+   <td>${k.last_used_at?when(k.last_used_at):t.never}</td>
+   <td>${k.revoked_at?'':`<button class="btn ghost small" data-revoke="${esc(k.id)}">${t.revoke}</button>`}</td></tr>`).join('')+'</table>';
+ $('payments').innerHTML=`<table><tr><th>${t.thId}</th><th>${t.thAmount}</th><th>${t.thStatus}</th><th>${t.thWhen}</th></tr>`+
+  (d.payments||[]).map(p=>`<tr><td><code>${esc(p.id)}</code></td><td>${won(p.amount)}</td><td>${statusPill(p.status)}</td><td>${when(p.created_at)}</td></tr>`).join('')+'</table>';
+ $('events').innerHTML=`<table><tr><th>${t.thType}</th><th>${t.thDelivery}</th><th>${t.thWhen}</th></tr>`+
+  (d.events||[]).map(e=>{const st=e.failed>0?['bad',t.failed]:(e.delivered>0?['ok',t.delivered]:['wait',t.pending]);
+   return `<tr><td><code>${esc(e.event_type)}</code></td><td><span class="pill ${st[0]}">${st[1]}</span> ${e.delivered||0}/${e.deliveries||0}</td><td>${when(e.created_at)}</td></tr>`}).join('')+'</table>';
+ document.querySelectorAll('[data-revoke]').forEach(b=>b.onclick=()=>revokeKey(b.dataset.revoke));
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=T[lang][el.dataset.i18n]||'');
+ $('connect').textContent=T[lang].connect;$('demo').textContent=T[lang].demo;$('issue').textContent=T[lang].issue;
+ $('lang-ko').className=lang==='ko'?'on':'';$('lang-en').className=lang==='en'?'on':'';
+ render(mode==='demo'?demoData:window._live||demoData);
+}
+function msg(id,text,ok){const m=$(id);m.textContent=text;m.className='msg '+(ok?'ok':'err');m.style.display='block'}
+function apiBase(){return $('api-base').value.trim().replace(/\/$/,'')}
+async function api(path,opts={}){
+ const r=await fetch(apiBase()+path,{...opts,headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('jwt').value.trim(),...(opts.headers||{})}});
+ const body=await r.json().catch(()=>({}));
+ if(!r.ok)throw Object.assign(new Error(body.message||body.error||r.status),{code:body.error});
+ return body;
+}
+async function loadLive(){
+ const [stats,keys,payments,events]=await Promise.all([
+  api('/api/dashboard'),api('/api/keys'),api('/api/payments?limit=10'),api('/api/webhook-events?limit=10')]);
+ window._live={stats,keys:keys.data||[],payments:payments.data||[],events:events.data||[]};
+ mode='live';render(window._live);
+}
+$('connect').onclick=async()=>{
+ localStorage.setItem('citro-api-base',apiBase());
+ try{await loadLive();msg('connect-msg',T[lang].connOk,true)}
+ catch(e){msg('connect-msg',T[lang].connFail+e.message,false)}
+};
+$('demo').onclick=()=>{mode='demo';render(demoData)};
+$('issue').onclick=async()=>{
+ if(mode!=='live')return msg('keys-msg',T[lang].needConnect,false);
+ try{
+  const k=await api('/api/keys',{method:'POST',body:JSON.stringify({environment:$('key-env').value,name:$('key-name').value.trim()||undefined})});
+  $('secret-val').textContent=k.secret;$('secret-box').style.display='block';
+  await loadLive();
+ }catch(e){msg('keys-msg',e.code==='step_up_required'?T[lang].stepUp:e.message,false)}
+};
+async function revokeKey(id){
+ if(mode!=='live')return msg('keys-msg',T[lang].needConnect,false);
+ try{await api('/api/keys/'+encodeURIComponent(id),{method:'DELETE'});await loadLive()}
+ catch(e){msg('keys-msg',e.code==='step_up_required'?T[lang].stepUp:e.message,false)}
+}
+$('lang-ko').onclick=()=>{lang='ko';localStorage.setItem('citro-lang',lang);applyLang()};
+$('lang-en').onclick=()=>{lang='en';localStorage.setItem('citro-lang',lang);applyLang()};
+$('api-base').value=localStorage.getItem('citro-api-base')||'';
+applyLang();
+</script></body></html>
