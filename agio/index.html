@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agio — CITRO가 제공하는 무료 시장 정보 도구</title>
+<meta name="description" content="시장 레짐 게이지, 주요 지수, 가격 알림, 거장 포트폴리오 소개. CITRO가 무료로 제공하는 정보 도구 Agio.">
+<meta property="og:title" content="Agio — 오늘 시장, 한눈에">
+<meta property="og:description" content="시장 심리 게이지와 주요 지수를 무료로 확인하세요.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://citro.cc/agio/">
+<meta name="theme-color" content="#ff8a00">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd60a'/%3E%3Cstop offset='1' stop-color='%23ff6a00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Ctext x='50' y='72' font-size='62' font-weight='900' text-anchor='middle' fill='%23191f28' font-family='Arial'%3EA%3C/text%3E%3C/svg%3E">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#191f28;--sub:#6b7684;--line:#e9edf1;--card:#f6f8fa;--o1:#ffd60a;--o2:#ff9f2e;--o3:#ff6a00;
+--grad:linear-gradient(115deg,var(--o1),var(--o2) 48%,var(--o3));--grad-soft:linear-gradient(115deg,#fff7d6,#ffe7c7);
+--up:#e5484d;--down:#3182f6}
+body{font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
+.logo .mark{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-size:18px;color:var(--ink)}
+.logo small{font-size:11px;font-weight:700;color:var(--sub);display:block;line-height:1.2}
+header nav a{color:#4e5968;font-size:14.5px;font-weight:700;margin-left:18px}
+.hero{padding:56px 0 8px;text-align:center}
+.badge{display:inline-block;background:var(--grad-soft);border-radius:999px;padding:6px 15px;font-size:13px;font-weight:800;color:#b45a00}
+h1{font-size:clamp(32px,5.4vw,50px);letter-spacing:-1.6px;font-weight:900;margin:20px 0 12px;word-break:keep-all}
+h1 .hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--sub);font-size:17px;word-break:keep-all}
+section{padding:44px 0 8px}
+h2{font-size:25px;letter-spacing:-.8px;font-weight:900;margin-bottom:6px}
+.lead{color:var(--sub);font-size:15px;margin-bottom:20px;word-break:keep-all}
+.panel{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 12px 36px rgba(25,31,40,.06)}
+.gauge-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.gauge-score{font-size:56px;font-weight:900;letter-spacing:-2px;line-height:1}
+.gauge-score small{font-size:18px;color:var(--sub);font-weight:800}
+.gauge-label{font-size:20px;font-weight:900}
+.gauge-bar{position:relative;height:22px;border-radius:999px;background:linear-gradient(90deg,#3182f6,#7dd3fc 30%,#ffd60a 55%,#ff9f2e 78%,#e5484d);overflow:visible}
+.gauge-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:rgba(255,255,255,.0);transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.gauge-pin{position:absolute;top:50%;left:0;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--ink);transform:translate(-50%,-50%);transition:left 1s cubic-bezier(.2,.7,.2,1);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.gauge-scale{display:flex;justify-content:space-between;color:var(--sub);font-size:12.5px;font-weight:700;margin-top:12px}
+.meta{color:var(--sub);font-size:13px;margin-top:16px;word-break:keep-all}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.idx{background:var(--card);border-radius:18px;padding:18px}
+.idx .nm{font-size:13.5px;font-weight:800;color:#4e5968}
+.idx .pr{font-size:23px;font-weight:900;letter-spacing:-.6px;margin:4px 0 2px}
+.idx .ch{font-size:14px;font-weight:800}.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--sub)}
+form.alert-form{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px}
+input,select{font:inherit;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;width:100%}
+button{font:inherit;font-weight:800;border:0;border-radius:13px;padding:13px 20px;background:var(--grad);color:var(--ink);cursor:pointer}
+button.ghost{background:var(--card);color:#4e5968;padding:8px 13px;font-size:13.5px}
+.alert-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.alert-item:last-child{border-bottom:0}
+.alert-item b{font-size:16px}.alert-item .st{font-size:13.5px;color:var(--sub);font-weight:700}
+.hit{color:#b45a00!important}
+.masters{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.master{background:var(--card);border-radius:18px;padding:22px}
+.master h3{font-size:17px;margin-bottom:4px}.master .who{color:var(--o3);font-size:13px;font-weight:800;margin-bottom:10px}
+.master p{color:#4e5968;font-size:14.5px;word-break:keep-all}
+.master ul{margin:10px 0 0 18px;color:#4e5968;font-size:14px}
+.disclaimer{background:#fffaf2;border:1px solid #ffe1bd;border-radius:18px;padding:20px 22px;color:#6b5a3e;font-size:13.5px;word-break:keep-all}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:36px 0 52px;color:var(--sub);font-size:13.5px}
+footer a{font-weight:700;color:#4e5968;margin-right:18px}
+.err{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;border-radius:14px;padding:14px 18px;font-size:14px;font-weight:700;margin-bottom:16px;display:none}
+@media(max-width:640px){form.alert-form{grid-template-columns:1fr 1fr}.gauge-score{font-size:44px}}
+</style></head><body>
+<header><div class="wrap">
+<a class="logo" href="/agio/"><span class="mark">A</span><span>Agio<small>CITRO가 제공하는 무료 도구</small></span></a>
+<nav><a href="#gauge">시장 게이지</a><a href="#alerts">가격 알림</a><a href="#masters">거장 포트폴리오</a><a href="/">CITRO</a></nav>
+</div></header>
+
+<div class="hero wrap">
+<span class="badge">무료 · 가입 없이 바로 사용</span>
+<h1>오늘 시장 분위기,<br><span class="hl">게이지 하나로</span> 확인하세요</h1>
+<p>Agio는 CITRO가 무료로 제공하는 시장 정보 도구예요.<br>주요 지수와 시장 심리, 가격 알림까지 한 화면에서 봐요.</p>
+</div>
+
+<section id="gauge"><div class="wrap">
+<h2>시장 레짐 게이지</h2>
+<p class="lead">지수 등락과 VIX 변동성을 합친 Agio 자체 심리 지수예요. 0에 가까울수록 공포, 100에 가까울수록 탐욕 구간이에요.</p>
+<div class="err" id="errBox"></div>
+<div class="panel">
+<div class="gauge-top">
+<div><div class="gauge-score"><span id="gScore">–</span><small> / 100</small></div></div>
+<div class="gauge-label" id="gLabel">불러오는 중…</div>
+</div>
+<div class="gauge-bar"><div class="gauge-fill" id="gFill"></div><div class="gauge-pin" id="gPin"></div></div>
+<div class="gauge-scale"><span>0 극단적 공포</span><span>25 공포</span><span>50 중립</span><span>75 탐욕</span><span>100 극단적 탐욕</span></div>
+<p class="meta" id="gMeta">시세를 불러오고 있어요.</p>
+</div>
+<div class="grid" id="idxGrid" style="margin-top:14px"></div>
+</div></section>
+
+<section id="alerts"><div class="wrap">
+<h2>가격 알림</h2>
+<p class="lead">종목 티커와 조건을 저장하면, 이 페이지를 열 때 현재가와 비교해 도달 여부를 표시해요. 알림은 이 브라우저에만 저장돼요. 실시간 푸시 알림은 다음 단계에서 제공할 예정이에요.</p>
+<div class="panel">
+<form class="alert-form" id="alertForm">
+<input id="aSymbol" placeholder="티커 예: AAPL, 005930.KS" required maxlength="15" autocomplete="off">
+<select id="aCond"><option value="above">이상 도달</option><option value="below">이하 도달</option></select>
+<input id="aTarget" type="number" step="any" min="0" placeholder="목표 가격" required>
+<button type="submit">알림 추가</button>
+</form>
+<div id="alertList" style="margin-top:10px"></div>
+<p class="meta">한국 종목은 <b>005930.KS</b>(삼성전자)처럼 거래소 접미사를 붙여 주세요. 가격 확인은 공개 시세 기준이라 지연될 수 있어요.</p>
+</div>
+</div></section>
+
+<section id="masters"><div class="wrap">
+<h2>거장 포트폴리오 소개</h2>
+<p class="lead">공개 공시(13F 등)로 알려진 대표 투자자들의 운용 방식 소개예요. 아래 종목은 이해를 돕는 예시이며, 현재 보유 여부와 다를 수 있어요. 따라 사라는 뜻이 아니에요.</p>
+<div class="masters">
+<div class="master"><div class="who">버크셔 해서웨이</div><h3>워런 버핏</h3>
+<p>이해할 수 있는 사업을 적정 가격에 사서 오래 보유하는 가치투자. 현금 비중과 자사주 매입 규모도 함께 봐요.</p>
+<ul><li>예시 공개 보유: Apple, American Express, Coca-Cola</li><li>출처: SEC 13F 공시</li></ul></div>
+<div class="master"><div class="who">브리지워터</div><h3>레이 달리오</h3>
+<p>자산군을 나눠 어떤 경제 환경에서도 버티는 올웨더식 분산. 리스크를 자산별로 균형 있게 배분해요.</p>
+<ul><li>예시 구성 자산: 주식·장기채·중기채·금·원자재</li><li>출처: 공개 저서·인터뷰</li></ul></div>
+<div class="master"><div class="who">피터 린치</div><h3>마젤란 펀드</h3>
+<p>일상에서 발견한 기업을 직접 조사해 투자하는 방식. 성장성과 가격의 균형(PEG)을 중시했어요.</p>
+<ul><li>예시 관점: 생활 속 소비재·소매 기업</li><li>출처: 공개 저서 「전설로 떠나는 월가의 영웅」</li></ul></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="disclaimer">
+<b>꼭 읽어 주세요.</b> Agio는 정보 제공 전용 도구예요. 특정 종목의 매수·매도를 추천하지 않고, 목표 가격이나 수익을 보장하지 않으며, 다른 사람의 거래를 따라 하는 기능을 제공하지 않아요.
+표시되는 시세는 공개 데이터 기준이라 실제 거래 가격과 다를 수 있고 지연될 수 있어요. 투자 판단과 그 결과는 본인 책임이에요.
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<a href="/">CITRO 홈</a><a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a>
+<p style="margin-top:14px">© 2026 CITRO · Agio는 CITRO가 제공하는 무료 프로그램입니다.</p>
+</div></footer>
+
+<script>
+const API='https://api.citro.cc';
+const fmt=(n,d=2)=>n==null?'–':Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadMarket(){
+ try{
+  const r=await fetch(API+'/agio/market');const d=await r.json();
+  if(!r.ok||!d.ok)throw new Error(d.error||'load failed');
+  const g=d.gauge;
+  document.getElementById('gScore').textContent=g.score;
+  document.getElementById('gLabel').textContent=g.label;
+  document.getElementById('gPin').style.left=g.score+'%';
+  const times=d.indexes.map(i=>i.marketTime).filter(Boolean).sort();
+  document.getElementById('gMeta').textContent=
+   '계산 방식: '+g.method+' · 출처: '+d.source+
+   (times.length?' · 시세 기준 시각: '+new Date(times[times.length-1]).toLocaleString('ko-KR'):'')+
+   ' · 조회 시각: '+new Date(d.fetchedAt).toLocaleString('ko-KR');
+  document.getElementById('idxGrid').innerHTML=d.indexes.map(i=>{
+   const cls=i.changePct>0?'up':i.changePct<0?'down':'flat';
+   const arrow=i.changePct>0?'▲':i.changePct<0?'▼':'–';
+   return '<div class="idx"><div class="nm">'+esc(i.nameKo)+'</div><div class="pr">'+fmt(i.price)+'</div>'+
+    '<div class="ch '+cls+'">'+arrow+' '+fmt(Math.abs(i.change))+' ('+fmt(Math.abs(i.changePct))+'%)</div></div>';
+  }).join('');
+ }catch(e){
+  const b=document.getElementById('errBox');b.style.display='block';
+  b.textContent='지금 시세를 불러오지 못했어요. 잠시 후 새로고침해 주세요. (예시 데이터는 표시하지 않아요)';
+  document.getElementById('gLabel').textContent='데이터 없음';
+  document.getElementById('gMeta').textContent='시세 연결에 실패했어요.';
+ }
+}
+const KEY='agio_alerts_v1';
+const loadAlerts=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(_){return[]}};
+const saveAlerts=a=>localStorage.setItem(KEY,JSON.stringify(a));
+async function renderAlerts(){
+ const list=loadAlerts();const box=document.getElementById('alertList');
+ if(!list.length){box.innerHTML='<p class="meta">아직 저장된 알림이 없어요.</p>';return;}
+ box.innerHTML=list.map((a,i)=>'<div class="alert-item"><div><b>'+esc(a.symbol)+'</b> '+
+  fmt(a.target)+' '+(a.cond==='above'?'이상':'이하')+
+  '<div class="st" id="st'+i+'">현재가 확인 중…</div></div>'+
+  '<button class="ghost" data-del="'+i+'">삭제</button></div>').join('');
+ box.querySelectorAll('[data-del]').forEach(btn=>btn.onclick=()=>{
+  const a=loadAlerts();a.splice(+btn.dataset.del,1);saveAlerts(a);renderAlerts();});
+ list.forEach(async(a,i)=>{
+  const el=document.getElementById('st'+i);if(!el)return;
+  try{
+   const r=await fetch(API+'/agio/quote?s='+encodeURIComponent(a.symbol));const d=await r.json();
+   if(!r.ok||!d.ok)throw new Error('quote');
+   const p=d.quote.price;
+   const hit=a.cond==='above'?p>=a.target:p<=a.target;
+   el.textContent='현재가 '+fmt(p)+' '+(d.quote.currency||'')+' · '+(hit?'조건 도달!':'아직 도달 전')+
+    (d.quote.marketTime?' · 기준 '+new Date(d.quote.marketTime).toLocaleString('ko-KR'):'');
+   if(hit)el.classList.add('hit');
+  }catch(_){el.textContent='현재가를 확인하지 못했어요. 티커를 확인해 주세요.';}
+ });
+}
+document.getElementById('alertForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const symbol=document.getElementById('aSymbol').value.trim().toUpperCase();
+ const cond=document.getElementById('aCond').value;
+ const target=parseFloat(document.getElementById('aTarget').value);
+ if(!symbol||!(target>0))return;
+ const a=loadAlerts();a.push({symbol,cond,target,createdAt:Date.now()});saveAlerts(a);
+ e.target.reset();renderAlerts();
+});
+loadMarket();renderAlerts();
+</script>
+</body></html>
