@@ -1,0 +1,1 @@
+{"description":"CITRO payment orchestration API client (draft, not yet published)","engines":{"node":">=18"},"exports":{".":"./src/index.js"},"license":"UNLICENSED","main":"src/index.js","name":"@citro/sdk","private":true,"type":"module","version":"0.1.0"}
