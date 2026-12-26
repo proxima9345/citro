@@ -61,7 +61,7 @@ a{color:var(--deep);font-weight:700}
   <h2 style="margin-top:10px" data-i18n="connectTitle"></h2>
   <p class="sub" data-i18n="connectSub"></p>
   <div class="row">
-    <div><label data-i18n="apiBase"></label><input id="api-base" placeholder="https://api.example.com"></div>
+    <div><label data-i18n="apiBase"></label><input id="api-base" placeholder="https://citro-backend-production.up.railway.app"></div>
     <div><label data-i18n="jwt"></label><input id="jwt" type="password" autocomplete="off" placeholder="eyJ..."></div>
   </div>
   <button class="btn" id="connect"></button>
@@ -103,7 +103,7 @@ a{color:var(--deep);font-weight:700}
 </div>
 <script>
 const T={
-ko:{dash:"대시보드",connectTitle:"백엔드 연결",connectSub:"백엔드가 아직 배포 전이라 기본은 데모 모드예요. 배포 후 API 주소와 로그인 토큰(JWT)을 넣으면 실제 데이터로 바뀝니다. 토큰은 이 브라우저에만 저장돼요.",
+ko:{dash:"대시보드",connectTitle:"백엔드 연결",connectSub:"실제 백엔드에 연결돼 있어요. 다만 가입·로그인(매직링크 메일 발송)이 아직 준비 중이라, 지금은 로그인 토큰(JWT)이 있어야 실제 데이터를 볼 수 있어요. 토큰은 이 브라우저에만 저장돼요.",
 apiBase:"API 주소",jwt:"로그인 토큰 (JWT)",connect:"연결하기",demo:"데모 모드로 보기",
 demoBadge:"데모 모드 — 예시 데이터",liveBadge:"연결됨 — 실제 데이터",
 statsTitle:"오늘 요약",todayRevenue:"오늘 매출",todayCount:"오늘 결제",todayRefund:"오늘 환불",conv:"완료율 (30일)",
@@ -115,9 +115,9 @@ thId:"ID",thAmount:"금액",thStatus:"상태",thWhen:"시각",thType:"이벤트"
 delivered:"전송 완료",failed:"실패",pending:"대기",
 needConnect:"먼저 백엔드에 연결하세요. 데모 모드에서는 발급이 안 돼요.",
 stepUp:"재인증이 필요해요. 로그인 후 TOTP/복구 코드로 step-up을 먼저 하세요.",
-connFail:"연결 실패: ",connOk:"연결됐어요. 실제 데이터를 불러왔어요.",
+connFail:"연결 실패: ",connOk:"연결됐어요. 실제 데이터를 불러왔어요.",healthOk:"백엔드 정상 작동 중이에요. 로그인 토큰을 넣으면 실제 데이터를 불러와요.",healthFail:"백엔드에 연결할 수 없어요. 잠시 후 다시 시도하세요.",needLogin:"백엔드는 정상이에요. 로그인 토큰(JWT)이 필요해요 — 가입·로그인은 준비 중이에요.",
 foot:"CITRO는 자금을 보유·정산하지 않아요. 정산은 연동된 PG가 수행합니다"},
-en:{dash:"DASHBOARD",connectTitle:"Connect backend",connectSub:"The backend is not deployed yet, so demo mode is the default. After deployment, enter the API base URL and your login token (JWT) to load real data. The token stays in this browser only.",
+en:{dash:"DASHBOARD",connectTitle:"Connect backend",connectSub:"Connected to the live backend. Sign-up/login (magic-link email) is still being prepared, so a login token (JWT) is required to view live data for now. The token stays in this browser only.",
 apiBase:"API base URL",jwt:"Login token (JWT)",connect:"Connect",demo:"View demo mode",
 demoBadge:"Demo mode — sample data",liveBadge:"Connected — live data",
 statsTitle:"Today",todayRevenue:"Revenue today",todayCount:"Payments today",todayRefund:"Refunds today",conv:"Completion rate (30d)",
@@ -129,7 +129,7 @@ thId:"ID",thAmount:"Amount",thStatus:"Status",thWhen:"Time",thType:"Event",thDel
 delivered:"Delivered",failed:"Failed",pending:"Pending",
 needConnect:"Connect the backend first. Issuing is disabled in demo mode.",
 stepUp:"Step-up required. Re-authenticate with TOTP / recovery code first.",
-connFail:"Connection failed: ",connOk:"Connected. Live data loaded.",
+connFail:"Connection failed: ",connOk:"Connected. Live data loaded.",healthOk:"Backend is online. Enter a login token to load live data.",healthFail:"Cannot reach the backend. Please try again shortly.",needLogin:"Backend is online. A login token (JWT) is required — sign-up/login is being prepared.",
 foot:"CITRO never holds or settles funds. Settlement is performed by the connected PG"}
 };
 let lang=localStorage.getItem('citro-lang')||((navigator.language||'ko').startsWith('ko')?'ko':'en');
@@ -190,8 +190,12 @@ async function loadLive(){
 $('connect').onclick=async()=>{
  localStorage.setItem('citro-api-base',apiBase());
  try{await loadLive();msg('connect-msg',T[lang].connOk,true)}
- catch(e){msg('connect-msg',T[lang].connFail+e.message,false)}
+ catch(e){msg('connect-msg',e.code==='unauthorized'?T[lang].needLogin:T[lang].connFail+e.message,false)}
 };
+async function checkHealth(){
+ try{const r=await fetch(apiBase()+'/healthz');if(!r.ok)throw 0;msg('connect-msg',T[lang].healthOk,true)}
+ catch(e){msg('connect-msg',T[lang].healthFail,false)}
+}
 $('demo').onclick=()=>{mode='demo';render(demoData)};
 $('issue').onclick=async()=>{
  if(mode!=='live')return msg('keys-msg',T[lang].needConnect,false);
@@ -208,6 +212,7 @@ async function revokeKey(id){
 }
 $('lang-ko').onclick=()=>{lang='ko';localStorage.setItem('citro-lang',lang);applyLang()};
 $('lang-en').onclick=()=>{lang='en';localStorage.setItem('citro-lang',lang);applyLang()};
-$('api-base').value=localStorage.getItem('citro-api-base')||'';
+$('api-base').value=localStorage.getItem('citro-api-base')||'https://citro-backend-production.up.railway.app';
 applyLang();
+checkHealth();
 </script></body></html>
