@@ -680,7 +680,7 @@ async function loadStocks(){
   if(!r.ok||!d.ok)throw new Error('stocks');
   const ko=window.__lang==='ko';const top=d.top20||[];window.__stocks=top;if(window.__renderBriefing)window.__renderBriefing();
   document.getElementById('top20Grid').innerHTML=top.map(t=>
-    '<div class="stock"><div class="sym">'+esc(t.symbol==='GOOGL'?'A':t.symbol)+'</div><div class="nm">'+esc(ko?t.nameKo:t.name)+
+    '<div class="stock"><div class="sym">'+esc(t.symbol==='GOOGL'?(ko?'알파벳A':'Alphabet A'):t.symbol)+'</div><div class="nm">'+esc(t.symbol==='GOOGL'?'GOOGL':(ko?t.nameKo:t.name))+
    '</div><div class="pr">$'+fmt(t.price)+'</div>'+chHtml(t.changePct)+
    '<button type="button" class="watch-add mini" data-sym="'+esc(t.symbol)+'">'+T('관심 추가','Watch')+'</button></div>').join('');
   const tt=top.map(t=>t.marketTime).filter(Boolean).sort();
@@ -785,7 +785,7 @@ function renderShare(){
 // ---- morning briefing card + IPO news + gauge history ----
 const BIGTECH=['AAPL','MSFT','NVDA','AMZN','GOOGL','AVGO','META','TSLA','ANT','SPCX'];
 const BIGTECH_NAMES={ANT:['Anthropic','앤트로픽'],SPCX:['SpaceX','스페이스X']};
-const dispSym=sym=>sym==='GOOGL'?'A':sym;
+const dispSym=(sym,ko)=>sym==='GOOGL'?(ko?'알파벳A':'Alphabet A'):sym;
 function briefCell(name,price,changePct,dec){
  return '<div class="brief-cell"><div class="nm">'+esc(name)+'</div><div class="pr">'+fmt(price,dec==null?2:dec)+'</div>'+chHtml(changePct)+'</div>';
 }
@@ -812,8 +812,8 @@ window.__renderBriefing=function(){
  document.getElementById('briefBig').innerHTML=BIGTECH.map(sym=>{
   const t=stocks.find(x=>x.symbol===sym)||(window.__extraQuotes||{})[sym];
   const nm=BIGTECH_NAMES[sym]?(ko?BIGTECH_NAMES[sym][1]:BIGTECH_NAMES[sym][0]):(t?(ko?t.nameKo:t.name):sym);
-  if(!t)return '<div class="brief-cell"><div class="nm">'+dispSym(sym)+' · '+esc(nm)+'</div><div class="pr">–</div><div class="ch flat">'+T('불러오는 중…','Loading…')+'</div></div>';
-  return briefCell(dispSym(sym)+' · '+nm,t.price,t.changePct);
+  if(!t)return '<div class="brief-cell"><div class="nm">'+esc(sym==='GOOGL'?dispSym(sym,ko):dispSym(sym,ko)+' · '+nm)+'</div><div class="pr">–</div><div class="ch flat">'+T('불러오는 중…','Loading…')+'</div></div>';
+  return briefCell(sym==='GOOGL'?dispSym(sym,ko):dispSym(sym,ko)+' · '+nm,t.price,t.changePct);
  }).join('');
  loadExtraQuotes();
  document.getElementById('briefMeta').textContent=T('출처: Yahoo Finance 공개 차트 데이터 · 조회 시각: ','Source: Yahoo Finance public chart data · Fetched: ')
@@ -903,7 +903,7 @@ function drawBriefingCanvas(){
  BIGTECH.forEach((sym,i)=>{
   const t=stocks.find(x=>x.symbol===sym)||(window.__extraQuotes||{})[sym];
   const col=i%2,row=Math.floor(i/2);
-  cell(96+col*(bw/2+12),y+row*104,bw/2-12,dispSym(sym),t?'$'+fmt(t.price):'–',t?t.changePct:null);
+  cell(96+col*(bw/2+12),y+row*104,bw/2-12,dispSym(sym,ko),t?'$'+fmt(t.price):'–',t?t.changePct:null);
  });
  c.fillStyle=accent;c.font=font(900,30);
  c.fillText('citro.cc/agio',96,H-96);
