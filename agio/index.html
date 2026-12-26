@@ -239,10 +239,50 @@ body.dark footer a{color:#e8d5bd}
 body.dark .gauge-pin{border-color:#ffb020;background:#241407}
 body.dark .watch-del{background:rgba(255,255,255,.08);color:#fda4af;border-color:rgba(253,164,175,.4)}
 body.dark .hist-labels{color:#c9a87c}
+
+/* morning briefing + news + history */
+.brief-card{border-radius:26px;padding:26px;background:linear-gradient(160deg,#ffffff 0%,#fff6c9 30%,#ffd60a 58%,#ff9f2e 82%,#ff6a00 100%);box-shadow:0 20px 50px rgba(255,122,0,.28);color:#2b1608}
+.brief-inner{background:rgba(255,255,255,.78);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:22px}
+.brief-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.brief-head b{font-size:19px;letter-spacing:-.4px}
+.brief-date{font-size:13px;font-weight:800;color:#7a2d00}
+.brief-gauge{display:flex;align-items:center;gap:16px;margin:14px 0 6px;flex-wrap:wrap}
+.brief-score{font-size:58px;font-weight:900;letter-spacing:-2px;line-height:1}
+.brief-score small{font-size:16px;color:#5b4232}
+.brief-label{font-size:19px;font-weight:900}
+.brief-oneline{color:#5b4232;font-size:13.5px;font-weight:700;word-break:keep-all}
+.brief-sigs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.brief-sig{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.85);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800}
+.brief-sig .dot{width:11px;height:11px}
+.brief-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.brief-cell{background:rgba(255,255,255,.85);border-radius:14px;padding:12px 14px}
+.brief-cell .nm{font-size:12px;font-weight:900;color:#7a2d00}
+.brief-cell .pr{font-size:19px;font-weight:900}
+.brief-cell .ch{font-size:13px;font-weight:800}
+.brief-h{font-size:13px;font-weight:900;color:#7a2d00;margin:16px 0 4px}
+.brief-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.brief-actions button{font-size:13.5px;padding:11px 17px;border-radius:999px}
+.brief-foot{font-size:12px;font-weight:800;color:#7a2d00;margin-top:14px}
+.news-list{display:grid;gap:0}
+.news-item{display:block;padding:13px 2px;border-bottom:1px solid rgba(120,55,0,.12)}
+.news-item:last-child{border-bottom:0}
+.news-item .co{display:inline-block;font-size:11px;font-weight:900;color:#fff;background:#b63c00;border-radius:999px;padding:2px 9px;margin-bottom:5px}
+.news-item .tt{font-size:15px;font-weight:800;word-break:keep-all;line-height:1.45}
+.news-item .mt{font-size:12px;font-weight:700;color:#5b4232;margin-top:3px}
+.news-item:hover .tt{text-decoration:underline}
+.hist-chart{width:100%;height:auto;display:block}
+body.dark .brief-card{background:linear-gradient(160deg,#241407 0%,#3a1c05 45%,#8a3c00 100%);color:#f7ead9}
+body.dark .brief-inner{background:rgba(30,20,12,.78);border-color:rgba(255,159,46,.25)}
+body.dark .brief-date,body.dark .brief-h,body.dark .brief-foot,body.dark .brief-cell .nm{color:#ffb020}
+body.dark .brief-oneline{color:#d8bfa0}
+body.dark .brief-sig,body.dark .brief-cell{background:rgba(255,255,255,.08)}
+body.dark .brief-score small{color:#c9a87c}
+body.dark .news-item{border-bottom-color:rgba(255,159,46,.16)}
+body.dark .news-item .mt{color:#c9a87c}
 </style></head><body>
 <header><div class="wrap">
 <a class="logo" href="/agio/"><span class="mark">A</span><span>Agio<small>CITRO가 제공하는 무료 도구</small></span></a>
-<nav><a href="#gauge">시장 게이지</a><a href="#indicators">시장 지표</a><a href="#signals">선행지표</a><a href="#sectors">핫섹터</a><a href="#macro">거시 지표</a><a href="#top20">종목</a><a href="#masters">거장 포트폴리오</a><a href="/">CITRO</a><button type="button" id="compactToggle" class="tool-btn" aria-pressed="false">컴팩트</button><button type="button" id="darkToggle" class="tool-btn" aria-pressed="false">다크</button></nav>
+<nav><a href="#briefing">아침 브리핑</a><a href="#gauge">시장 게이지</a><a href="#indicators">시장 지표</a><a href="#signals">선행지표</a><a href="#sectors">핫섹터</a><a href="#macro">거시 지표</a><a href="#top20">종목</a><a href="#news">비상장 소식</a><a href="#masters">거장 포트폴리오</a><a href="/">CITRO</a><button type="button" id="compactToggle" class="tool-btn" aria-pressed="false">컴팩트</button><button type="button" id="darkToggle" class="tool-btn" aria-pressed="false">다크</button></nav>
 </div></header>
 <div id="miniBar"><div class="wrap mini-in">
 <span class="mini-score"><b id="miniScore">–</b><small>/100</small></span>
@@ -278,6 +318,35 @@ body.dark .hist-labels{color:#c9a87c}
 <h1>오늘 시장 분위기,<br><span class="hl">게이지 하나로</span> 확인하세요</h1>
 <p>Agio는 CITRO가 무료로 제공하는 시장 정보 도구예요.<br>주요 지수와 시장 심리, 섹터와 종목까지 한 화면에서 봐요.</p>
 </div>
+
+
+<section id="briefing"><div class="wrap">
+<h2>아침 브리핑 카드</h2>
+<p class="lead">오늘 시장을 카드 하나로 요약했어요. 이미지로 저장하거나 바로 공유해서 매일 아침 확인해 보세요.</p>
+<div class="brief-card"><div class="brief-inner" id="briefCard">
+<div class="brief-head"><b>Agio 아침 브리핑</b><span class="brief-date" id="briefDate"></span></div>
+<div class="brief-gauge"><div class="brief-score"><span id="briefScore">–</span><small> / 100</small></div>
+<div><div class="brief-label" id="briefLabel">불러오는 중…</div><div class="brief-oneline" id="briefOneLine"></div></div></div>
+<div class="gauge-bar"><div class="gauge-pin" id="briefPin"></div></div>
+<h3 class="brief-h">대조정 선행지표 6</h3>
+<div class="brief-sigs" id="briefSigs"></div>
+<div class="brief-grid" id="briefIdx"></div>
+<h3 class="brief-h">빅테크 등락률</h3>
+<div class="brief-grid" id="briefBig"></div>
+<p class="brief-foot">citro.cc/agio · 정보 제공 전용, 투자 권유가 아니에요</p>
+</div></div>
+<div class="brief-actions">
+<button type="button" id="briefDownload">카드 이미지 저장 (1080×1350)</button>
+<button type="button" id="briefShareImg">이미지로 공유</button>
+</div>
+<p class="meta" id="briefMeta"></p>
+</div></section>
+
+<section id="history"><div class="wrap">
+<h2>게이지 기록 (최근 90일)</h2>
+<p class="lead">과거 종가로 게이지 점수를 역계산한 기록이에요. 지난 조정 때 게이지가 어디까지 내려갔는지 볼 수 있어요.</p>
+<div class="panel"><div id="histChart"></div><p class="meta" id="histMeta">기록을 불러오고 있어요.</p></div>
+</div></section>
 
 <section id="gauge"><div class="wrap">
 <h2>시장 레짐 게이지</h2>
@@ -380,6 +449,14 @@ body.dark .hist-labels{color:#c9a87c}
 </div></section>
 
 
+
+<section id="news"><div class="wrap">
+<h2>비상장 기업 상장 소식</h2>
+<p class="lead">Stripe·Databricks·OpenAI·Anthropic 같은 큰 비상장 기업의 상장 관련 최신 뉴스 제목이에요. 제목을 누르면 원문으로 이동해요.</p>
+<div class="panel"><div class="news-list" id="newsList"><p class="meta">뉴스를 불러오고 있어요.</p></div>
+<p class="meta" id="newsMeta"></p></div>
+</div></section>
+
 <section id="masters"><div class="wrap">
 <h2>거장 포트폴리오 소개</h2>
 <p class="lead">SEC 13F 공시로 알려진 대표 투자자들의 운용 방식 소개예요. 아래 도넛 차트는 공개된 대표 보유를 바탕으로 한 비중 예시이며, 실제 공시 비중과 다를 수 있어요. 따라 사라는 뜻이 아니에요.</p>
@@ -445,7 +522,7 @@ async function loadMarket(){
    return '<div class="idx"><div class="nm">'+esc(window.__lang==='ko'?i.nameKo:i.name)+'</div><div class="pr">'+fmt(i.price)+'</div>'+
     '<div class="ch '+cls+'">'+arrow+' '+fmt(Math.abs(i.change))+' ('+fmt(Math.abs(i.changePct))+'%)</div></div>';
   }).join('');
-  window.__market=d;renderFramework(d);if(window.__renderCompanion)window.__renderCompanion();
+  window.__market=d;renderFramework(d);if(window.__renderCompanion)window.__renderCompanion();if(window.__renderBriefing)window.__renderBriefing();
  }catch(e){
   const b=document.getElementById('errBox');b.style.display='block';
   b.textContent=window.__t('지금 시세를 불러오지 못했어요. 잠시 후 새로고침해 주세요. (예시 데이터는 표시하지 않아요)','Could not load market data right now. Please refresh in a moment. (No sample data is shown)');
@@ -598,7 +675,7 @@ async function loadStocks(){
  try{
   const r=await fetch(API+'/agio/stocks');const d=await r.json();
   if(!r.ok||!d.ok)throw new Error('stocks');
-  const ko=window.__lang==='ko';const top=d.top20||[];
+  const ko=window.__lang==='ko';const top=d.top20||[];window.__stocks=top;if(window.__renderBriefing)window.__renderBriefing();
   document.getElementById('top20Grid').innerHTML=top.map(t=>
    '<div class="stock"><div class="sym">'+esc(t.symbol)+'</div><div class="nm">'+esc(ko?t.nameKo:t.name)+
    '</div><div class="pr">$'+fmt(t.price)+'</div>'+chHtml(t.changePct)+
@@ -700,6 +777,200 @@ function renderShare(){
   catch(e){prompt(T('아래 링크를 복사해 주세요','Copy this link'),url);}
  }
 }
+
+
+// ---- morning briefing card + IPO news + gauge history ----
+const BIGTECH=['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA'];
+function briefCell(name,price,changePct,dec){
+ return '<div class="brief-cell"><div class="nm">'+esc(name)+'</div><div class="pr">'+fmt(price,dec==null?2:dec)+'</div>'+chHtml(changePct)+'</div>';
+}
+window.__renderBriefing=function(){
+ const d=window.__market;if(!d)return;
+ const ko=window.__lang==='ko';const g=d.gauge;
+ document.getElementById('briefDate').textContent=new Date().toLocaleDateString(ko?'ko-KR':'en-US',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+ document.getElementById('briefScore').textContent=g.score;
+ document.getElementById('briefLabel').textContent=ko?g.label:({'극단적 공포':'Extreme fear','공포':'Fear','중립':'Neutral','탐욕':'Greed','극단적 탐욕':'Extreme greed'}[g.label]||g.label);
+ document.getElementById('briefOneLine').textContent=gaugeOneLine(g);
+ document.getElementById('briefPin').style.left=g.score+'%';
+ const sigs=(d.framework&&d.framework.signals)||[];
+ document.getElementById('briefSigs').innerHTML=sigs.map(sg=>{
+  const info=SIG_INFO[sg.key];if(!info)return '';
+  const lab=SIG_LABEL[sg.status]||SIG_LABEL.na;
+  return '<span class="brief-sig"><span class="dot '+sg.status+'"></span>'+esc(ko?info.ko:info.en)+' · '+esc(ko?lab[0]:lab[1])+'</span>';
+ }).join('');
+ const pick=['^GSPC','^IXIC','KRW=X','^VIX'];
+ document.getElementById('briefIdx').innerHTML=pick.map(sym=>{
+  const i=d.indexes.find(x=>x.symbol===sym);if(!i)return '';
+  return briefCell(ko?i.nameKo:i.name,i.price,i.changePct,sym==='KRW=X'?1:2);
+ }).join('');
+ const stocks=window.__stocks||[];
+ document.getElementById('briefBig').innerHTML=BIGTECH.map(sym=>{
+  const t=stocks.find(x=>x.symbol===sym);
+  if(!t)return '<div class="brief-cell"><div class="nm">'+sym+'</div><div class="pr">–</div><div class="ch flat">'+T('불러오는 중…','Loading…')+'</div></div>';
+  return briefCell(sym+' · '+(ko?t.nameKo:t.name),t.price,t.changePct);
+ }).join('');
+ document.getElementById('briefMeta').textContent=T('출처: Yahoo Finance 공개 차트 데이터 · 조회 시각: ','Source: Yahoo Finance public chart data · Fetched: ')
+  +new Date(d.fetchedAt).toLocaleString(ko?'ko-KR':'en-US');
+};
+function drawBriefingCanvas(){
+ const d=window.__market;if(!d)return null;
+ const ko=window.__lang==='ko';const g=d.gauge;
+ const W=1080,H=1350;const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const c=cv.getContext('2d');
+ const grad=c.createLinearGradient(0,0,W,H);
+ grad.addColorStop(0,'#ffffff');grad.addColorStop(.3,'#fff6c9');grad.addColorStop(.55,'#ffd60a');
+ grad.addColorStop(.8,'#ff9f2e');grad.addColorStop(1,'#ff6a00');
+ c.fillStyle=grad;c.fillRect(0,0,W,H);
+ const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();};
+ c.fillStyle='rgba(255,255,255,.82)';rr(48,48,W-96,H-96,44);c.fill();
+ c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;rr(48,48,W-96,H-96,44);c.stroke();
+ const ink='#2b1608',sub='#5b4232',accent='#b63c00';
+ const font=(w,sz)=>w+' '+sz+'px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+ c.fillStyle=ink;c.font=font(900,52);c.textBaseline='alphabetic';
+ c.fillText(ko?'Agio 아침 브리핑':'Agio Morning Briefing',96,150);
+ c.font=font(800,32);c.fillStyle=accent;c.textAlign='right';
+ c.fillText(new Date().toLocaleDateString(ko?'ko-KR':'en-US',{month:'long',day:'numeric',weekday:'short'}),W-96,150);
+ c.textAlign='left';
+ c.fillStyle=ink;c.font=font(900,170);c.fillText(String(g.score),96,340);
+ const sw=c.measureText(String(g.score)).width;
+ c.font=font(800,44);c.fillStyle=sub;c.fillText('/ 100',110+sw,340);
+ c.fillStyle=ink;c.font=font(900,54);
+ c.fillText(ko?g.label:({'극단적 공포':'Extreme fear','공포':'Fear','중립':'Neutral','탐욕':'Greed','극단적 탐욕':'Extreme greed'}[g.label]||g.label),560,300);
+ c.font=font(700,30);c.fillStyle=sub;
+ const one=gaugeOneLine(g);
+ c.fillText(one.length>26?one.slice(0,26):one,560,352);
+ // gauge bar
+ const bx=96,bw=W-192,by=400;
+ const gg=c.createLinearGradient(bx,0,bx+bw,0);
+ gg.addColorStop(0,'#3182f6');gg.addColorStop(.3,'#7dd3fc');gg.addColorStop(.55,'#ffd60a');
+ gg.addColorStop(.78,'#ff9f2e');gg.addColorStop(1,'#e5484d');
+ c.fillStyle=gg;rr(bx,by,bw,34,17);c.fill();
+ const px=bx+bw*g.score/100;
+ c.beginPath();c.arc(px,by+17,26,0,Math.PI*2);c.fillStyle='#fff';c.fill();
+ c.lineWidth=8;c.strokeStyle=ink;c.stroke();
+ let y=520;
+ c.fillStyle=accent;c.font=font(900,34);
+ c.fillText(ko?'대조정 선행지표 6':'Six leading indicators',96,y);y+=26;
+ const sigs=(d.framework&&d.framework.signals)||[];
+ const dotC={ok:'#22c55e',watch:'#f59e0b',alert:'#e5484d',na:'#b8a894'};
+ sigs.forEach((sg,i)=>{
+  const info=SIG_INFO[sg.key];if(!info)return;
+  const col=i%2,row=Math.floor(i/2);
+  const x=96+col*(bw/2),yy=y+row*58;
+  c.beginPath();c.arc(x+14,yy+20,13,0,Math.PI*2);c.fillStyle=dotC[sg.status]||dotC.na;c.fill();
+  c.fillStyle=ink;c.font=font(800,29);
+  const lab=SIG_LABEL[sg.status]||SIG_LABEL.na;
+  c.fillText((ko?info.ko:info.en)+' · '+(ko?lab[0]:lab[1]),x+42,yy+30);
+ });
+ y+=3*58+44;
+ const cell=(x,yy,w,name,price,pct)=>{
+  c.fillStyle='rgba(255,255,255,.88)';rr(x,yy,w,118,24);c.fill();
+  c.fillStyle=accent;c.font=font(900,25);c.fillText(name,x+24,yy+42);
+  c.fillStyle=ink;c.font=font(900,40);c.fillText(price,x+24,yy+92);
+  if(pct!=null){c.fillStyle=pct>0?'#e5484d':pct<0?'#3182f6':sub;c.font=font(800,28);c.textAlign='right';
+   c.fillText((pct>0?'▲ ':pct<0?'▼ ':'')+fmt(Math.abs(pct))+'%',x+w-24,yy+92);c.textAlign='left';}
+ };
+ const pick=['^GSPC','^IXIC','KRW=X','^VIX'];
+ pick.forEach((sym,i)=>{
+  const it=d.indexes.find(x=>x.symbol===sym);if(!it)return;
+  const col=i%2,row=Math.floor(i/2);
+  cell(96+col*(bw/2+12),y+row*134,bw/2-12,ko?it.nameKo:it.name,fmt(it.price,sym==='KRW=X'?1:2),it.changePct);
+ });
+ y+=2*134+36;
+ c.fillStyle=accent;c.font=font(900,34);c.fillText(ko?'빅테크 등락률':'Big Tech moves',96,y);y+=26;
+ const stocks=window.__stocks||[];
+ BIGTECH.forEach((sym,i)=>{
+  const t=stocks.find(x=>x.symbol===sym);
+  const col=i%2,row=Math.floor(i/2);
+  cell(96+col*(bw/2+12),y+row*134,bw/2-12,sym,t?'$'+fmt(t.price):'–',t?t.changePct:null);
+ });
+ c.fillStyle=accent;c.font=font(900,30);
+ c.fillText('citro.cc/agio',96,H-96);
+ c.textAlign='right';c.font=font(700,26);c.fillStyle=sub;
+ c.fillText(ko?'정보 제공 전용 · 투자 권유 아님':'Information only · Not investment advice',W-96,H-96);
+ c.textAlign='left';
+ return cv;
+}
+function briefBlob(){return new Promise(res=>{const cv=drawBriefingCanvas();if(!cv)return res(null);cv.toBlob(res,'image/png');});}
+document.getElementById('briefDownload').onclick=async()=>{
+ const blob=await briefBlob();if(!blob)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='agio-briefing-'+new Date().toISOString().slice(0,10)+'.png';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+document.getElementById('briefShareImg').onclick=async()=>{
+ const blob=await briefBlob();if(!blob)return;
+ const file=new File([blob],'agio-briefing.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'Agio',text:shareText()});return;}catch(e){if(e&&e.name==='AbortError')return;}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='agio-briefing.png';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+async function loadNews(){
+ const box=document.getElementById('newsList');
+ try{
+  const r=await fetch(API+'/agio/news');const d=await r.json();
+  if(!r.ok||!d.ok)throw new Error('news');
+  const ko=window.__lang==='ko';
+  box.innerHTML=(d.items||[]).map(it=>
+   '<a class="news-item" href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer">'+
+   '<span class="co">'+esc(it.company)+'</span><div class="tt">'+esc(it.title)+'</div>'+
+   '<div class="mt">'+esc(it.source||'')+(it.publishedAt?' · '+new Date(it.publishedAt).toLocaleDateString(ko?'ko-KR':'en-US'):'')+'</div></a>'
+  ).join('')||'<p class="meta">'+T('표시할 뉴스가 없어요.','No news to show.')+'</p>';
+  document.getElementById('newsMeta').textContent=T('출처: Bing News RSS (제목·출처·링크만 표시) · 조회 시각: ',
+   'Source: Bing News RSS (headline, source and link only) · Fetched: ')
+   +new Date(d.fetchedAt).toLocaleString(ko?'ko-KR':'en-US');
+ }catch(e){
+  box.innerHTML='<p class="meta">'+T('지금 상장 소식을 불러오지 못했어요. 잠시 후 새로고침해 주세요. (가짜 뉴스는 표시하지 않아요)',
+   'Could not load IPO news right now. Please refresh in a moment. (No fake news is shown)')+'</p>';
+ }
+}
+async function loadHistory(){
+ const box=document.getElementById('histChart');
+ try{
+  const r=await fetch(API+'/agio/history');const d=await r.json();
+  if(!r.ok||!d.ok)throw new Error('history');
+  const ko=window.__lang==='ko';const pts=d.points||[];
+  const W=880,H=300,padL=44,padR=16,padT=34,padB=40;
+  const iw=W-padL-padR,ih=H-padT-padB;
+  const x=i=>padL+iw*(pts.length<2?0:i/(pts.length-1));
+  const y=v=>padT+ih*(1-v/100);
+  let svg='<svg class="hist-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+T('게이지 기록 차트','Gauge history chart')+'">';
+  [0,25,50,75,100].forEach(v=>{
+   svg+='<line x1="'+padL+'" y1="'+y(v)+'" x2="'+(W-padR)+'" y2="'+y(v)+'" stroke="rgba(120,55,0,.18)" stroke-width="1"/>';
+   svg+='<text x="'+(padL-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" font-weight="700" fill="#5b4232">'+v+'</text>';
+  });
+  const line=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.score).toFixed(1)).join(' ');
+  svg+='<path d="'+line+' L'+x(pts.length-1).toFixed(1)+' '+y(0)+' L'+x(0).toFixed(1)+' '+y(0)+' Z" fill="rgba(255,122,0,.16)"/>';
+  svg+='<path d="'+line+'" fill="none" stroke="#e64a00" stroke-width="3" stroke-linejoin="round"/>';
+  const mark=(p,color,label)=>{
+   const i=pts.findIndex(q=>q.date===p.date);if(i<0)return '';
+   const anchor=i<pts.length/2?'start':'end';const dx=anchor==='start'?8:-8;
+   return '<circle cx="'+x(i)+'" cy="'+y(p.score)+'" r="6" fill="'+color+'" stroke="#fff" stroke-width="2"/>'+
+    '<text x="'+(x(i)+dx)+'" y="'+(y(p.score)-12)+'" text-anchor="'+anchor+'" font-size="13" font-weight="900" fill="'+color+'">'+
+    label+' '+p.score+' · '+p.date.slice(5)+'</text>';
+  };
+  if(d.min)svg+=mark(d.min,'#3182f6',T('최저','Low'));
+  if(d.max)svg+=mark(d.max,'#e5484d',T('최고','High'));
+  if(pts.length){
+   svg+='<text x="'+padL+'" y="'+(H-12)+'" font-size="12" font-weight="700" fill="#5b4232">'+pts[0].date+'</text>';
+   svg+='<text x="'+(W-padR)+'" y="'+(H-12)+'" text-anchor="end" font-size="12" font-weight="700" fill="#5b4232">'+pts[pts.length-1].date+'</text>';
+  }
+  svg+='</svg>';
+  box.innerHTML=svg;
+  document.getElementById('histMeta').textContent=(ko?d.method:'Back-computed from past closes (average S&P 500, NASDAQ, Dow, KOSPI change and VIX) with the same formula as today\u2019s gauge. Values may differ from what was shown on those days.')
+   +T(' · 출처: Yahoo Finance 공개 차트 데이터 (과거 종가) · 조회 시각: ',' · Source: Yahoo Finance public chart data (past closes) · Fetched: ')
+   +new Date(d.fetchedAt).toLocaleString(ko?'ko-KR':'en-US');
+ }catch(e){
+  box.innerHTML='<p class="meta">'+T('게이지 기록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.',
+   'Could not load gauge history. Please refresh in a moment.')+'</p>';
+  document.getElementById('histMeta').textContent='';
+ }
+}
+loadNews();loadHistory();
+document.addEventListener('citro-lang',()=>{if(window.__renderBriefing)window.__renderBriefing();loadNews();loadHistory();});
 
 loadMarket();loadStocks();renderDonuts();renderShare();
 document.addEventListener('citro-lang',()=>{loadMarket();loadStocks();renderDonuts();renderShare();});
@@ -840,7 +1111,7 @@ renderWatch();refreshWatch();
 </script>
 <script>
 (function(){
-const MAP={"Agio는 정보 제공 전용 도구예요. 특정 종목의 매수·매도를 추천하지 않고, 목표 가격이나 수익을 보장하지 않으며, 다른 사람의 거래를 따라 하는 기능을 제공하지 않아요.\n표시되는 시세는 공개 데이터 기준이라 실제 거래 가격과 다를 수 있고 지연될 수 있어요. 투자 판단과 그 결과는 본인 책임이에요.":"Agio is an information-only tool. It does not recommend buying or selling any security, does not guarantee target prices or returns, and does not let you copy other people's trades. Prices come from public data, may differ from actual trading prices, and may be delayed. Investment decisions and their outcomes are your responsibility.","CITRO — 한국 개발자를 위한 결제 API": "CITRO — Payment API for developers in Korea", "기능": "Features", "구조": "How it works", "개발자": "Developers", "Agio 무료 도구": "Agio free tool", "파일럿 신청": "Apply for pilot", "파일럿 모집 중 · citro.cc": "Pilot now open · citro.cc", "결제 연동,": "Payment integration,", "며칠이 아니라 몇 시간": "in hours, not days", "이면 돼요": "", "CITRO는 기존 PG 위에 얹는 결제 오케스트레이션 API예요. PG마다 다른 연동·웹훅·정산을 하나의 API로 정리해서, 개발자는 제품에만 집중할 수 있어요.": "CITRO is a payment orchestration API that sits on top of existing payment gateways. It unifies each gateway's integration, webhooks, and settlement into one API, so developers can focus on their product.", "파일럿 신청하기 →": "Apply for the pilot →", "코드 먼저 보기": "See the code first", "자금은 CITRO가 보유하지 않아요. 결제 승인과 정산은 기존 PG가 수행합니다.": "CITRO never holds funds. Payment approval and settlement are handled by existing gateways.", "오늘 결제": "Payments today", "▲ 어제보다 18.2% · 성공률 99.4%": "▲ 18.2% vs yesterday · 99.4% success", "결제 승인": "Payment approved", "· ₩9,900 · 카드": "· ₩9,900 · Card", "웹훅 전달 완료": "Webhook delivered", "서명 검증 통과 · 0.4초": "Signature verified · 0.4s", "중복 요청 차단": "Duplicate blocked", "멱등성 키로 1회만 처리": "Processed once via idempotency key", "정산 대사 일치": "Settlement matched", "PG 내역과 자동 대조 완료": "Auto-reconciled with gateway records", "결제에서 제일 귀찮은 것들,": "The most annoying parts of payments,", "이미 만들어 뒀어요": "already built for you", "계약 전에 샌드박스부터. 실패 케이스까지 재현해 보면서 연동을 끝내세요.": "Start in the sandbox before any contract. Reproduce failure cases and finish your integration.", "샌드박스 키 즉시 발급": "Instant sandbox keys", "가입하면 테스트 키부터 받아요. 실제 PG 계약·심사 전에도 결제 흐름 전체를 개발하고 검증할 수 있어요.": "Get test keys as soon as you sign up. Build and verify the full payment flow before any gateway contract or review.", "웹훅 서명 검증": "Webhook signature verification", "HMAC 서명과 타임스탬프 검증으로 위조·재생 공격을 막아요. 실패하면 자동 재시도까지 해요.": "HMAC signatures and timestamp checks block forgery and replay attacks, with automatic retries on failure.", "멱등성 보장": "Idempotency guaranteed", "같은 요청을 두 번 보내도 결제는 한 번만 일어나요. 네트워크 재시도 때문에 중복 결제가 생기지 않아요.": "Send the same request twice and the payment still happens once. Network retries never double-charge.", "패스키 로그인": "Passkey sign-in", "비밀번호 없이 생체인증으로 로그인해요. 피싱 사이트에서는 패스키가 동작하지 않아 계정 탈취를 막아요.": "Sign in with biometrics, no password. Passkeys don't work on phishing sites, so accounts stay safe.", "하나의 API, 여러 PG": "One API, many gateways", "PG를 바꿔도 연동 코드는 그대로예요. 어댑터가 PG별 차이를 흡수합니다.": "Switch gateways without changing your integration code. Adapters absorb each gateway's differences.", "정산 리포트·대사": "Settlement reports & reconciliation", "PG 정산 내역을 한 화면에서 확인하고, 우리 주문과 자동으로 맞춰 봐요.": "See gateway settlement records in one place, matched automatically against your orders.", "돈은 PG가,": "Gateways handle the money,", "귀찮은 건 CITRO가": "CITRO handles the hassle", "자금을 보유하지 않기 때문에 가볍게 시작할 수 있어요. 승인·정산은 PG가, 연동·웹훅·리포트는 CITRO가 맡아요.": "Because CITRO never holds funds, you can start light. Gateways handle approval and settlement; CITRO handles integration, webhooks, and reports.", "우리 서비스": "Your service", "주문 생성 후 CITRO API 한 번 호출": "Create an order, call the CITRO API once", "멱등성 · 웹훅 서명 · 재시도": "Idempotency · Webhook signatures · Retries", "정산 리포트 · 감사 로그": "Settlement reports · Audit logs", "기존 PG": "Existing gateway", "결제 승인 · 자금 정산": "Payment approval · Settlement", "계약·심사는 PG 기준": "Contract & review per gateway", "결제 생성,": "Creating a payment,", "이만큼이면 끝": "that's all it takes", "멱등성 키 하나로 중복 결제를 막고, 결과는 서명된 웹훅으로 받아요.": "One idempotency key prevents duplicate charges; results arrive via signed webhooks.", "복사": "Copy", "# 샌드박스 키로 바로 테스트": "# Test right away with a sandbox key", "테스트/라이브 키 분리": "Separate test/live keys", "웹훅 HMAC 서명": "Webhook HMAC signatures", "자동 재시도 큐": "Automatic retry queue", "감사 로그": "Audit logs", "시작은": "Getting started", "이렇게": "is simple", "실결제 전환은 PG 계약·심사 이후에 진행돼요. 그 전까지는 샌드박스에서 전부 검증할 수 있어요.": "Live payments start after your gateway contract and review. Until then, verify everything in the sandbox.", "이메일로 신청하면 샌드박스 키와 문서를 보내 드려요.": "Apply by email and we'll send sandbox keys and docs.", "샌드박스 연동": "Sandbox integration", "테스트 결제로 성공·실패·웹훅까지 전부 재현해 보세요.": "Reproduce successes, failures, and webhooks with test payments.", "PG 연결 후 실결제": "Go live with your gateway", "PG 계약이 끝나면 라이브 키로 전환해 실제 결제를 받아요.": "Once your gateway contract is done, switch to live keys and accept real payments.", "자주 묻는 질문": "Frequently asked questions", "궁금한 건 신청 메일에 함께 적어 주셔도 좋아요.": "Feel free to include questions in your application email.", "CITRO가 PG인가요?": "Is CITRO a payment gateway?", "아니에요. CITRO는 자금을 보유하거나 정산하지 않습니다. 결제 승인과 정산은 기존 PG가 수행하고, CITRO는 그 위에서 연동·웹훅·리포트를 정리하는 오케스트레이션 레이어예요.": "No. CITRO does not hold or settle funds. Approval and settlement are handled by existing gateways; CITRO is the orchestration layer that organizes integration, webhooks, and reports on top.", "심사 없이 바로 실결제를 받을 수 있나요?": "Can I accept live payments without review?", "아니요. 실결제는 PG 계약과 심사를 거친 뒤에 가능해요. CITRO가 줄여 주는 건 심사 과정이 아니라, 그 전후의 개발·운영 작업이에요.": "No. Live payments require a gateway contract and review. CITRO reduces the development and operations work around that process, not the review itself.", "수수료는 얼마인가요?": "What are the fees?", "아직 확정 전이에요. 파일럿 참여자와 함께 가격 모델을 검증하고 있어서, 확정되지 않은 수수료를 약속하지 않아요. PG 수수료는 PG 계약 조건을 따릅니다.": "Not finalized yet. We're validating the pricing model with pilot participants, so we won't promise unconfirmed fees. Gateway fees follow your gateway contract.", "어떤 PG를 지원하나요?": "Which gateways are supported?", "파일럿 단계에서 우선순위를 정해 어댑터를 늘려 가고 있어요. 쓰시는 PG가 있으면 신청 메일에 적어 주세요.": "We're adding adapters by priority during the pilot. Tell us which gateway you use in your application email.", "보안은 어떻게 하나요?": "How is security handled?", "API 키는 해시로만 저장하고 테스트/라이브를 분리해요. 웹훅은 HMAC 서명으로 검증하고, 대시보드는 패스키 로그인을 지원합니다.": "API keys are stored only as hashes, with test and live separated. Webhooks are verified with HMAC signatures, and the dashboard supports passkey sign-in.", "CITRO가 제공하는 무료 도구,": "A free tool from CITRO,", "시장 심리 게이지와 주요 지수, 가격 알림을 가입 없이 무료로 확인하세요. 정보 제공 전용 도구예요.": "Check the market sentiment gauge, major indexes, and price alerts for free, no sign-up. Information only.", "시장 레짐 게이지": "Market regime gauge", "지수 등락과 VIX를 합친 심리 지수로 오늘 시장 분위기를 한눈에 봐요.": "A sentiment index combining index moves and the VIX, so you can see today's market mood at a glance.", "가격 알림": "Price alerts", "관심 종목과 조건을 저장하면 현재가 대비 도달 여부를 표시해요.": "Save a ticker and condition, and see whether the current price has reached it.", "거장 포트폴리오 소개": "Legendary portfolios", "공개 공시로 알려진 대표 투자자들의 운용 방식을 소개해요.": "How well-known investors manage money, based on public filings.", "Agio 무료로 써 보기 →": "Try Agio for free →", "파일럿으로 먼저 써 보세요": "Be first to try the pilot", "인디 개발자, 소규모 SaaS, 디지털 상품 판매자를 우선 모집하고 있어요. 샌드박스 키부터 바로 드려요.": "We're prioritizing indie developers, small SaaS teams, and digital product sellers. Sandbox keys come first.", "이메일": "Email", "파일럿 인터뷰에 참여할 의향이 있어요. (선택)": "I'm willing to join a pilot interview. (Optional)", "이메일과 인터뷰 동의 여부를 파일럿 안내 목적으로만 수집하는 데 동의해요. 자동 연락은 보내지 않아요.": "I agree that my email and interview consent will be collected only for pilot updates. No automated outreach.", "대기명단 신청 →": "Join the waitlist →", "샌드박스 테스트 결제": "Sandbox test payment", "CITRO는 결제 오케스트레이션 API입니다. 자금을 보유·정산하지 않으며, 결제 승인과 정산은 제휴 PG가 수행합니다. 실결제는 PG 계약·심사 후 가능합니다.": "CITRO is a payment orchestration API. It does not hold or settle funds; approval and settlement are handled by partner gateways. Live payments are available after gateway contract and review.", "이용약관": "Terms", "개인정보처리방침": "Privacy", "Agio — CITRO가 제공하는 무료 시장 정보 도구": "Agio — Free market information tool from CITRO", "CITRO가 제공하는 무료 도구": "A free tool from CITRO", "시장 게이지": "Market gauge", "거장 포트폴리오": "Legendary portfolios", "무료 · 가입 없이 바로 사용": "Free · No sign-up needed", "오늘 시장 분위기,": "Today's market mood,", "게이지 하나로": "in one gauge", "확인하세요": "", "Agio는 CITRO가 무료로 제공하는 시장 정보 도구예요.": "Agio is a free market information tool from CITRO.", "주요 지수와 시장 심리, 섹터와 종목까지 한 화면에서 봐요.": "Major indexes, market sentiment, and price alerts on one screen.", "지수 등락과 VIX 변동성을 합친 Agio 자체 심리 지수예요. 0에 가까울수록 공포, 100에 가까울수록 탐욕 구간이에요.": "Agio's own sentiment index combining index moves and VIX volatility. Near 0 means fear; near 100 means greed.", "불러오는 중…": "Loading…", "0 극단적 공포": "0 Extreme fear", "25 공포": "25 Fear", "50 중립": "50 Neutral", "75 탐욕": "75 Greed", "100 극단적 탐욕": "100 Extreme greed", "시세를 불러오고 있어요.": "Loading market data.", "종목 티커와 조건을 저장하면, 이 페이지를 열 때 현재가와 비교해 도달 여부를 표시해요. 알림은 이 브라우저에만 저장돼요. 실시간 푸시 알림은 다음 단계에서 제공할 예정이에요.": "Save a ticker and condition, and when you open this page it compares against the current price. Alerts are stored only in this browser. Real-time push alerts are planned for a later step.", "이상 도달": "Reaches or above", "이하 도달": "Reaches or below", "알림 추가": "Add alert", "한국 종목은": "For Korean stocks, use an exchange suffix like", "(삼성전자)처럼 거래소 접미사를 붙여 주세요. 가격 확인은 공개 시세 기준이라 지연될 수 있어요.": "(Samsung Electronics). Prices come from public data and may be delayed.", "SEC 13F 공시로 알려진 대표 투자자들의 운용 방식 소개예요. 아래 도넛 차트는 공개된 대표 보유를 바탕으로 한 비중 예시이며, 실제 공시 비중과 다를 수 있어요. 따라 사라는 뜻이 아니에요.": "How well-known investors manage money, based on public filings such as 13F. The tickers below are examples for understanding and may not reflect current holdings. This is not a suggestion to copy them.", "버크셔 해서웨이": "Berkshire Hathaway", "워런 버핏": "Warren Buffett", "이해할 수 있는 사업을 적정 가격에 사서 오래 보유하는 가치투자. 현금 비중과 자사주 매입 규모도 함께 봐요.": "Value investing: buy understandable businesses at fair prices and hold them for a long time, while watching cash levels and buybacks.", "예시 공개 보유: Apple, American Express, Coca-Cola": "Example disclosed holdings: Apple, American Express, Coca-Cola", "출처: SEC 13F 공시": "Source: SEC 13F filings", "브리지워터": "Bridgewater", "레이 달리오": "Ray Dalio", "자산군을 나눠 어떤 경제 환경에서도 버티는 올웨더식 분산. 리스크를 자산별로 균형 있게 배분해요.": "All-weather diversification across asset classes, balancing risk so the portfolio can weather any economic environment.", "예시 구성 자산: 주식·장기채·중기채·금·원자재": "Example assets: stocks, long-term bonds, intermediate bonds, gold, commodities", "출처: 공개 저서·인터뷰": "Source: published books and interviews", "피터 린치": "Peter Lynch", "마젤란 펀드": "Magellan Fund", "일상에서 발견한 기업을 직접 조사해 투자하는 방식. 성장성과 가격의 균형(PEG)을 중시했어요.": "Researching companies you encounter in everyday life, with an emphasis on the balance between growth and price (PEG).", "예시 관점: 생활 속 소비재·소매 기업": "Example focus: everyday consumer and retail companies", "출처: 공개 저서 「전설로 떠나는 월가의 영웅」": "Source: the published book “One Up on Wall Street”", "꼭 읽어 주세요.": "Please read this.", "CITRO 홈": "CITRO home", "© 2026 CITRO · Agio는 CITRO가 제공하는 무료 프로그램입니다.": "© 2026 CITRO · Agio is a free program provided by CITRO.","시장 지표":"Market indicators","선행지표":"Leading indicators","종목":"Stocks","금리·유동성, 신용·변동성, 밸류, 기타 지표예요. 연동되지 않은 지표는 가짜 숫자 없이 준비 중으로 표시해요.":"Rates and liquidity, credit and volatility, valuation, and more. Indicators without a data feed are honestly marked as coming soon — no fake numbers.","금리 · 유동성":"Rates · Liquidity","신용 · 변동성":"Credit · Volatility","밸류에이션":"Valuation","기타":"Other","대조정 선행지표 6":"Six major-correction leading indicators","큰 조정 전에 자주 나타났던 여섯 가지 상태의 현재 표시예요. 매매 신호가 아니라 상태 표시이며, 하나만으로 판단하지 않는 게 원칙이에요.":"Current state of six conditions often seen before major corrections. These are state displays, not trading signals, and no single one should drive a decision.","변곡점 · 수급":"Turning points · Flows","추세 전환과 수급을 보는 보조 지표예요. S&P 500 일봉 기준 실제 계산값과, 연동 준비 중인 항목을 함께 표시해요.":"Supplementary indicators for trend turns and flows: real computed values from S&P 500 daily bars, plus items still being connected.","시가총액 Top 20 종목":"Top 20 stocks by market cap","S&P 500 시가총액 상위 20개 종목의 실제 현재가와 전일 대비 등락이에요. 종목 목록은 2026년 12월 기준 고정 목록이며 순위는 시점에 따라 달라질 수 있어요.":"Real current prices and daily changes for the 20 largest S&P 500 stocks by market cap. The list is fixed as of December 2026; rankings can change over time.","검색":"Search","종목 선별 기준":"Stock selection criteria","Agio가 소개하는 종목 분석 관점이에요. 특정 종목 추천이 아니라, 기업을 볼 때 확인하는 기준 목록이에요.":"How Agio frames stock analysis: a checklist for evaluating companies, not a recommendation of any specific stock.","수익성 · 재무":"Profitability · Financials","ROIC/ROCE 15% 이상이 여러 해 지속되는가":"Is ROIC/ROCE above 15% sustained over many years?","안정적인 잉여현금흐름(FCF)을 만드는가":"Does it generate stable free cash flow (FCF)?","부채가 낮은가":"Is debt low?","해자 · 병목":"Moat · Bottleneck","구조적 해자·독점·병목 지위를 가졌는가":"Does it hold a structural moat, monopoly, or bottleneck position?","2·3차 테마주는 제외":"Exclude second- and third-order theme stocks","AI 캐펙스가 실제 매출로 전환되는가":"Is AI capex converting into real revenue?","가격 · 성장":"Price · Growth","클린 PE와 PEG의 갭이 합리적인가":"Is the gap between clean P/E and PEG reasonable?","성장이 꺾여도 버티는 방어력이 있는가":"Can it defend itself if growth slows?","가격이 사업의 질을 과하게 반영하지 않았는가":"Does the price already over-reflect the quality of the business?","네 가지 렌즈":"Four lenses","버핏: 이해 가능한 사업과 안전마진":"Buffett: understandable business and margin of safety","멍거: 인센티브와 멘탈 모델":"Munger: incentives and mental models","베이조스: 고객 집착과 장기주의":"Bezos: customer obsession and long-term thinking","머스크: 제1원칙과 병목 제거":"Musk: first principles and removing bottlenecks","예시 공개 보유: 버크셔 포트폴리오와 동일 공시":"Example disclosed holdings: same filing as the Berkshire portfolio","13F 공시 기반 · SEC EDGAR":"Based on 13F filings · SEC EDGAR","13F 공시 기반 · SEC EDGAR (미국 상장 주식 부분)":"Based on 13F filings · SEC EDGAR (U.S.-listed equities)","은퇴로 현재 13F 공시 없음 · 공개 저서 기반":"Retired, so no current 13F filing · Based on published books","SEC 13F 공시로 알려진 대표 투자자들의 운용 방식 소개예요.":"How well-known investors manage money, based on SEC 13F filings.","찰리 멍거":"Charlie Munger","훌륭한 기업을 적정 가격에 사는 집중투자. 인센티브 구조와 사람의 심리를 먼저 봐요.":"Concentrated investing: buy wonderful companies at fair prices, looking first at incentive structures and human psychology.","핫섹터":"Hot sectors","거시 지표":"Macro","돈이 몰리는 곳을 섹터 ETF로 봐요. 전일 대비 등락률 순으로 정렬했고, 막대는 등락 폭, 숫자는 거래량이에요.":"See where money is flowing through sector ETFs, sorted by daily change. Bars show the move; numbers show volume.","물가 · 금리 · 환율 · 옵션":"Inflation · Rates · FX · Options","CPI와 기준금리, 국채 금리, 환율이에요. 풋/콜 비율은 공개 데이터 연동 준비 중이라, 옵션 심리 지표로는 VIX와 SKEW를 함께 표시해요.":"CPI, policy rate, Treasury yields, and FX. The put/call ratio feed is in preparation, so VIX and SKEW are shown as option-sentiment indicators.","아래 도넛 차트는 공개된 대표 보유를 바탕으로 한 비중 예시이며, 실제 공시 비중과 다를 수 있어요. 따라 사라는 뜻이 아니에요.":"The donut charts below are example weights based on well-known disclosed holdings and may differ from actual filing weights. This is not a suggestion to copy them.","주요 지수와 시장 심리, 섹터와 종목까지 한 화면에서 봐요.":"Major indexes, market sentiment, sectors, and stocks on one screen.","Agio — 시장 공포·탐욕 게이지 | VIX·레짐·핫섹터 무료 대시보드":"Agio — Fear & Greed gauge | Free VIX, regime & hot-sector dashboard","Made by CITRO":"Made by CITRO","Agio는 개발자를 위한 결제 API CITRO가 무료로 제공하는 시장 정보 도구예요. 결제 연동이 필요한 서비스라면 CITRO를 살펴보세요.":"Agio is a free market information tool from CITRO, the payment API for developers. Building a service that needs payments? Take a look at CITRO.","CITRO 결제 API 보기":"See the CITRO payment API","추가":"Add","컴팩트":"Compact","다크":"Dark","불러오는 중…":"Loading…","대조정 선행지표 6":"Six major-correction leading indicators","주요 지수 · VIX · 환율":"Major indexes · VIX · FX","핫섹터 상위 3":"Top 3 hot sectors","내 관심종목":"My watchlist","종목 검색 결과나 Top 20 카드에서 관심종목으로 추가하면 여기에 저장돼요. 이 브라우저에만 저장되고 60초마다 자동 갱신돼요.":"Add symbols from search results or Top 20 cards and they are saved here, only in this browser, auto-refreshing every 60 seconds."},PH={"you@example.com": "you@example.com", "티커 예: AAPL, 005930.KS": "Ticker e.g. AAPL, 005930.KS", "목표 가격": "Target price","종목 검색: 티커 입력 예: NVDA, 005930.KS, 000660.KS":"Search ticker e.g. NVDA, 005930.KS, 000660.KS","관심종목 추가: 티커 예: NVDA, 005930.KS":"Add to watchlist: ticker e.g. NVDA, 005930.KS"};
+const MAP={"Agio는 정보 제공 전용 도구예요. 특정 종목의 매수·매도를 추천하지 않고, 목표 가격이나 수익을 보장하지 않으며, 다른 사람의 거래를 따라 하는 기능을 제공하지 않아요.\n표시되는 시세는 공개 데이터 기준이라 실제 거래 가격과 다를 수 있고 지연될 수 있어요. 투자 판단과 그 결과는 본인 책임이에요.":"Agio is an information-only tool. It does not recommend buying or selling any security, does not guarantee target prices or returns, and does not let you copy other people's trades. Prices come from public data, may differ from actual trading prices, and may be delayed. Investment decisions and their outcomes are your responsibility.","CITRO — 한국 개발자를 위한 결제 API": "CITRO — Payment API for developers in Korea", "기능": "Features", "구조": "How it works", "개발자": "Developers", "Agio 무료 도구": "Agio free tool", "파일럿 신청": "Apply for pilot", "파일럿 모집 중 · citro.cc": "Pilot now open · citro.cc", "결제 연동,": "Payment integration,", "며칠이 아니라 몇 시간": "in hours, not days", "이면 돼요": "", "CITRO는 기존 PG 위에 얹는 결제 오케스트레이션 API예요. PG마다 다른 연동·웹훅·정산을 하나의 API로 정리해서, 개발자는 제품에만 집중할 수 있어요.": "CITRO is a payment orchestration API that sits on top of existing payment gateways. It unifies each gateway's integration, webhooks, and settlement into one API, so developers can focus on their product.", "파일럿 신청하기 →": "Apply for the pilot →", "코드 먼저 보기": "See the code first", "자금은 CITRO가 보유하지 않아요. 결제 승인과 정산은 기존 PG가 수행합니다.": "CITRO never holds funds. Payment approval and settlement are handled by existing gateways.", "오늘 결제": "Payments today", "▲ 어제보다 18.2% · 성공률 99.4%": "▲ 18.2% vs yesterday · 99.4% success", "결제 승인": "Payment approved", "· ₩9,900 · 카드": "· ₩9,900 · Card", "웹훅 전달 완료": "Webhook delivered", "서명 검증 통과 · 0.4초": "Signature verified · 0.4s", "중복 요청 차단": "Duplicate blocked", "멱등성 키로 1회만 처리": "Processed once via idempotency key", "정산 대사 일치": "Settlement matched", "PG 내역과 자동 대조 완료": "Auto-reconciled with gateway records", "결제에서 제일 귀찮은 것들,": "The most annoying parts of payments,", "이미 만들어 뒀어요": "already built for you", "계약 전에 샌드박스부터. 실패 케이스까지 재현해 보면서 연동을 끝내세요.": "Start in the sandbox before any contract. Reproduce failure cases and finish your integration.", "샌드박스 키 즉시 발급": "Instant sandbox keys", "가입하면 테스트 키부터 받아요. 실제 PG 계약·심사 전에도 결제 흐름 전체를 개발하고 검증할 수 있어요.": "Get test keys as soon as you sign up. Build and verify the full payment flow before any gateway contract or review.", "웹훅 서명 검증": "Webhook signature verification", "HMAC 서명과 타임스탬프 검증으로 위조·재생 공격을 막아요. 실패하면 자동 재시도까지 해요.": "HMAC signatures and timestamp checks block forgery and replay attacks, with automatic retries on failure.", "멱등성 보장": "Idempotency guaranteed", "같은 요청을 두 번 보내도 결제는 한 번만 일어나요. 네트워크 재시도 때문에 중복 결제가 생기지 않아요.": "Send the same request twice and the payment still happens once. Network retries never double-charge.", "패스키 로그인": "Passkey sign-in", "비밀번호 없이 생체인증으로 로그인해요. 피싱 사이트에서는 패스키가 동작하지 않아 계정 탈취를 막아요.": "Sign in with biometrics, no password. Passkeys don't work on phishing sites, so accounts stay safe.", "하나의 API, 여러 PG": "One API, many gateways", "PG를 바꿔도 연동 코드는 그대로예요. 어댑터가 PG별 차이를 흡수합니다.": "Switch gateways without changing your integration code. Adapters absorb each gateway's differences.", "정산 리포트·대사": "Settlement reports & reconciliation", "PG 정산 내역을 한 화면에서 확인하고, 우리 주문과 자동으로 맞춰 봐요.": "See gateway settlement records in one place, matched automatically against your orders.", "돈은 PG가,": "Gateways handle the money,", "귀찮은 건 CITRO가": "CITRO handles the hassle", "자금을 보유하지 않기 때문에 가볍게 시작할 수 있어요. 승인·정산은 PG가, 연동·웹훅·리포트는 CITRO가 맡아요.": "Because CITRO never holds funds, you can start light. Gateways handle approval and settlement; CITRO handles integration, webhooks, and reports.", "우리 서비스": "Your service", "주문 생성 후 CITRO API 한 번 호출": "Create an order, call the CITRO API once", "멱등성 · 웹훅 서명 · 재시도": "Idempotency · Webhook signatures · Retries", "정산 리포트 · 감사 로그": "Settlement reports · Audit logs", "기존 PG": "Existing gateway", "결제 승인 · 자금 정산": "Payment approval · Settlement", "계약·심사는 PG 기준": "Contract & review per gateway", "결제 생성,": "Creating a payment,", "이만큼이면 끝": "that's all it takes", "멱등성 키 하나로 중복 결제를 막고, 결과는 서명된 웹훅으로 받아요.": "One idempotency key prevents duplicate charges; results arrive via signed webhooks.", "복사": "Copy", "# 샌드박스 키로 바로 테스트": "# Test right away with a sandbox key", "테스트/라이브 키 분리": "Separate test/live keys", "웹훅 HMAC 서명": "Webhook HMAC signatures", "자동 재시도 큐": "Automatic retry queue", "감사 로그": "Audit logs", "시작은": "Getting started", "이렇게": "is simple", "실결제 전환은 PG 계약·심사 이후에 진행돼요. 그 전까지는 샌드박스에서 전부 검증할 수 있어요.": "Live payments start after your gateway contract and review. Until then, verify everything in the sandbox.", "이메일로 신청하면 샌드박스 키와 문서를 보내 드려요.": "Apply by email and we'll send sandbox keys and docs.", "샌드박스 연동": "Sandbox integration", "테스트 결제로 성공·실패·웹훅까지 전부 재현해 보세요.": "Reproduce successes, failures, and webhooks with test payments.", "PG 연결 후 실결제": "Go live with your gateway", "PG 계약이 끝나면 라이브 키로 전환해 실제 결제를 받아요.": "Once your gateway contract is done, switch to live keys and accept real payments.", "자주 묻는 질문": "Frequently asked questions", "궁금한 건 신청 메일에 함께 적어 주셔도 좋아요.": "Feel free to include questions in your application email.", "CITRO가 PG인가요?": "Is CITRO a payment gateway?", "아니에요. CITRO는 자금을 보유하거나 정산하지 않습니다. 결제 승인과 정산은 기존 PG가 수행하고, CITRO는 그 위에서 연동·웹훅·리포트를 정리하는 오케스트레이션 레이어예요.": "No. CITRO does not hold or settle funds. Approval and settlement are handled by existing gateways; CITRO is the orchestration layer that organizes integration, webhooks, and reports on top.", "심사 없이 바로 실결제를 받을 수 있나요?": "Can I accept live payments without review?", "아니요. 실결제는 PG 계약과 심사를 거친 뒤에 가능해요. CITRO가 줄여 주는 건 심사 과정이 아니라, 그 전후의 개발·운영 작업이에요.": "No. Live payments require a gateway contract and review. CITRO reduces the development and operations work around that process, not the review itself.", "수수료는 얼마인가요?": "What are the fees?", "아직 확정 전이에요. 파일럿 참여자와 함께 가격 모델을 검증하고 있어서, 확정되지 않은 수수료를 약속하지 않아요. PG 수수료는 PG 계약 조건을 따릅니다.": "Not finalized yet. We're validating the pricing model with pilot participants, so we won't promise unconfirmed fees. Gateway fees follow your gateway contract.", "어떤 PG를 지원하나요?": "Which gateways are supported?", "파일럿 단계에서 우선순위를 정해 어댑터를 늘려 가고 있어요. 쓰시는 PG가 있으면 신청 메일에 적어 주세요.": "We're adding adapters by priority during the pilot. Tell us which gateway you use in your application email.", "보안은 어떻게 하나요?": "How is security handled?", "API 키는 해시로만 저장하고 테스트/라이브를 분리해요. 웹훅은 HMAC 서명으로 검증하고, 대시보드는 패스키 로그인을 지원합니다.": "API keys are stored only as hashes, with test and live separated. Webhooks are verified with HMAC signatures, and the dashboard supports passkey sign-in.", "CITRO가 제공하는 무료 도구,": "A free tool from CITRO,", "시장 심리 게이지와 주요 지수, 가격 알림을 가입 없이 무료로 확인하세요. 정보 제공 전용 도구예요.": "Check the market sentiment gauge, major indexes, and price alerts for free, no sign-up. Information only.", "시장 레짐 게이지": "Market regime gauge", "지수 등락과 VIX를 합친 심리 지수로 오늘 시장 분위기를 한눈에 봐요.": "A sentiment index combining index moves and the VIX, so you can see today's market mood at a glance.", "가격 알림": "Price alerts", "관심 종목과 조건을 저장하면 현재가 대비 도달 여부를 표시해요.": "Save a ticker and condition, and see whether the current price has reached it.", "거장 포트폴리오 소개": "Legendary portfolios", "공개 공시로 알려진 대표 투자자들의 운용 방식을 소개해요.": "How well-known investors manage money, based on public filings.", "Agio 무료로 써 보기 →": "Try Agio for free →", "파일럿으로 먼저 써 보세요": "Be first to try the pilot", "인디 개발자, 소규모 SaaS, 디지털 상품 판매자를 우선 모집하고 있어요. 샌드박스 키부터 바로 드려요.": "We're prioritizing indie developers, small SaaS teams, and digital product sellers. Sandbox keys come first.", "이메일": "Email", "파일럿 인터뷰에 참여할 의향이 있어요. (선택)": "I'm willing to join a pilot interview. (Optional)", "이메일과 인터뷰 동의 여부를 파일럿 안내 목적으로만 수집하는 데 동의해요. 자동 연락은 보내지 않아요.": "I agree that my email and interview consent will be collected only for pilot updates. No automated outreach.", "대기명단 신청 →": "Join the waitlist →", "샌드박스 테스트 결제": "Sandbox test payment", "CITRO는 결제 오케스트레이션 API입니다. 자금을 보유·정산하지 않으며, 결제 승인과 정산은 제휴 PG가 수행합니다. 실결제는 PG 계약·심사 후 가능합니다.": "CITRO is a payment orchestration API. It does not hold or settle funds; approval and settlement are handled by partner gateways. Live payments are available after gateway contract and review.", "이용약관": "Terms", "개인정보처리방침": "Privacy", "Agio — CITRO가 제공하는 무료 시장 정보 도구": "Agio — Free market information tool from CITRO", "CITRO가 제공하는 무료 도구": "A free tool from CITRO", "시장 게이지": "Market gauge", "거장 포트폴리오": "Legendary portfolios", "무료 · 가입 없이 바로 사용": "Free · No sign-up needed", "오늘 시장 분위기,": "Today's market mood,", "게이지 하나로": "in one gauge", "확인하세요": "", "Agio는 CITRO가 무료로 제공하는 시장 정보 도구예요.": "Agio is a free market information tool from CITRO.", "주요 지수와 시장 심리, 섹터와 종목까지 한 화면에서 봐요.": "Major indexes, market sentiment, and price alerts on one screen.", "지수 등락과 VIX 변동성을 합친 Agio 자체 심리 지수예요. 0에 가까울수록 공포, 100에 가까울수록 탐욕 구간이에요.": "Agio's own sentiment index combining index moves and VIX volatility. Near 0 means fear; near 100 means greed.", "불러오는 중…": "Loading…", "0 극단적 공포": "0 Extreme fear", "25 공포": "25 Fear", "50 중립": "50 Neutral", "75 탐욕": "75 Greed", "100 극단적 탐욕": "100 Extreme greed", "시세를 불러오고 있어요.": "Loading market data.", "종목 티커와 조건을 저장하면, 이 페이지를 열 때 현재가와 비교해 도달 여부를 표시해요. 알림은 이 브라우저에만 저장돼요. 실시간 푸시 알림은 다음 단계에서 제공할 예정이에요.": "Save a ticker and condition, and when you open this page it compares against the current price. Alerts are stored only in this browser. Real-time push alerts are planned for a later step.", "이상 도달": "Reaches or above", "이하 도달": "Reaches or below", "알림 추가": "Add alert", "한국 종목은": "For Korean stocks, use an exchange suffix like", "(삼성전자)처럼 거래소 접미사를 붙여 주세요. 가격 확인은 공개 시세 기준이라 지연될 수 있어요.": "(Samsung Electronics). Prices come from public data and may be delayed.", "SEC 13F 공시로 알려진 대표 투자자들의 운용 방식 소개예요. 아래 도넛 차트는 공개된 대표 보유를 바탕으로 한 비중 예시이며, 실제 공시 비중과 다를 수 있어요. 따라 사라는 뜻이 아니에요.": "How well-known investors manage money, based on public filings such as 13F. The tickers below are examples for understanding and may not reflect current holdings. This is not a suggestion to copy them.", "버크셔 해서웨이": "Berkshire Hathaway", "워런 버핏": "Warren Buffett", "이해할 수 있는 사업을 적정 가격에 사서 오래 보유하는 가치투자. 현금 비중과 자사주 매입 규모도 함께 봐요.": "Value investing: buy understandable businesses at fair prices and hold them for a long time, while watching cash levels and buybacks.", "예시 공개 보유: Apple, American Express, Coca-Cola": "Example disclosed holdings: Apple, American Express, Coca-Cola", "출처: SEC 13F 공시": "Source: SEC 13F filings", "브리지워터": "Bridgewater", "레이 달리오": "Ray Dalio", "자산군을 나눠 어떤 경제 환경에서도 버티는 올웨더식 분산. 리스크를 자산별로 균형 있게 배분해요.": "All-weather diversification across asset classes, balancing risk so the portfolio can weather any economic environment.", "예시 구성 자산: 주식·장기채·중기채·금·원자재": "Example assets: stocks, long-term bonds, intermediate bonds, gold, commodities", "출처: 공개 저서·인터뷰": "Source: published books and interviews", "피터 린치": "Peter Lynch", "마젤란 펀드": "Magellan Fund", "일상에서 발견한 기업을 직접 조사해 투자하는 방식. 성장성과 가격의 균형(PEG)을 중시했어요.": "Researching companies you encounter in everyday life, with an emphasis on the balance between growth and price (PEG).", "예시 관점: 생활 속 소비재·소매 기업": "Example focus: everyday consumer and retail companies", "출처: 공개 저서 「전설로 떠나는 월가의 영웅」": "Source: the published book “One Up on Wall Street”", "꼭 읽어 주세요.": "Please read this.", "CITRO 홈": "CITRO home", "© 2026 CITRO · Agio는 CITRO가 제공하는 무료 프로그램입니다.": "© 2026 CITRO · Agio is a free program provided by CITRO.","시장 지표":"Market indicators","선행지표":"Leading indicators","종목":"Stocks","금리·유동성, 신용·변동성, 밸류, 기타 지표예요. 연동되지 않은 지표는 가짜 숫자 없이 준비 중으로 표시해요.":"Rates and liquidity, credit and volatility, valuation, and more. Indicators without a data feed are honestly marked as coming soon — no fake numbers.","금리 · 유동성":"Rates · Liquidity","신용 · 변동성":"Credit · Volatility","밸류에이션":"Valuation","기타":"Other","대조정 선행지표 6":"Six major-correction leading indicators","큰 조정 전에 자주 나타났던 여섯 가지 상태의 현재 표시예요. 매매 신호가 아니라 상태 표시이며, 하나만으로 판단하지 않는 게 원칙이에요.":"Current state of six conditions often seen before major corrections. These are state displays, not trading signals, and no single one should drive a decision.","변곡점 · 수급":"Turning points · Flows","추세 전환과 수급을 보는 보조 지표예요. S&P 500 일봉 기준 실제 계산값과, 연동 준비 중인 항목을 함께 표시해요.":"Supplementary indicators for trend turns and flows: real computed values from S&P 500 daily bars, plus items still being connected.","시가총액 Top 20 종목":"Top 20 stocks by market cap","S&P 500 시가총액 상위 20개 종목의 실제 현재가와 전일 대비 등락이에요. 종목 목록은 2026년 12월 기준 고정 목록이며 순위는 시점에 따라 달라질 수 있어요.":"Real current prices and daily changes for the 20 largest S&P 500 stocks by market cap. The list is fixed as of December 2026; rankings can change over time.","검색":"Search","종목 선별 기준":"Stock selection criteria","Agio가 소개하는 종목 분석 관점이에요. 특정 종목 추천이 아니라, 기업을 볼 때 확인하는 기준 목록이에요.":"How Agio frames stock analysis: a checklist for evaluating companies, not a recommendation of any specific stock.","수익성 · 재무":"Profitability · Financials","ROIC/ROCE 15% 이상이 여러 해 지속되는가":"Is ROIC/ROCE above 15% sustained over many years?","안정적인 잉여현금흐름(FCF)을 만드는가":"Does it generate stable free cash flow (FCF)?","부채가 낮은가":"Is debt low?","해자 · 병목":"Moat · Bottleneck","구조적 해자·독점·병목 지위를 가졌는가":"Does it hold a structural moat, monopoly, or bottleneck position?","2·3차 테마주는 제외":"Exclude second- and third-order theme stocks","AI 캐펙스가 실제 매출로 전환되는가":"Is AI capex converting into real revenue?","가격 · 성장":"Price · Growth","클린 PE와 PEG의 갭이 합리적인가":"Is the gap between clean P/E and PEG reasonable?","성장이 꺾여도 버티는 방어력이 있는가":"Can it defend itself if growth slows?","가격이 사업의 질을 과하게 반영하지 않았는가":"Does the price already over-reflect the quality of the business?","네 가지 렌즈":"Four lenses","버핏: 이해 가능한 사업과 안전마진":"Buffett: understandable business and margin of safety","멍거: 인센티브와 멘탈 모델":"Munger: incentives and mental models","베이조스: 고객 집착과 장기주의":"Bezos: customer obsession and long-term thinking","머스크: 제1원칙과 병목 제거":"Musk: first principles and removing bottlenecks","예시 공개 보유: 버크셔 포트폴리오와 동일 공시":"Example disclosed holdings: same filing as the Berkshire portfolio","13F 공시 기반 · SEC EDGAR":"Based on 13F filings · SEC EDGAR","13F 공시 기반 · SEC EDGAR (미국 상장 주식 부분)":"Based on 13F filings · SEC EDGAR (U.S.-listed equities)","은퇴로 현재 13F 공시 없음 · 공개 저서 기반":"Retired, so no current 13F filing · Based on published books","SEC 13F 공시로 알려진 대표 투자자들의 운용 방식 소개예요.":"How well-known investors manage money, based on SEC 13F filings.","찰리 멍거":"Charlie Munger","훌륭한 기업을 적정 가격에 사는 집중투자. 인센티브 구조와 사람의 심리를 먼저 봐요.":"Concentrated investing: buy wonderful companies at fair prices, looking first at incentive structures and human psychology.","핫섹터":"Hot sectors","거시 지표":"Macro","돈이 몰리는 곳을 섹터 ETF로 봐요. 전일 대비 등락률 순으로 정렬했고, 막대는 등락 폭, 숫자는 거래량이에요.":"See where money is flowing through sector ETFs, sorted by daily change. Bars show the move; numbers show volume.","물가 · 금리 · 환율 · 옵션":"Inflation · Rates · FX · Options","CPI와 기준금리, 국채 금리, 환율이에요. 풋/콜 비율은 공개 데이터 연동 준비 중이라, 옵션 심리 지표로는 VIX와 SKEW를 함께 표시해요.":"CPI, policy rate, Treasury yields, and FX. The put/call ratio feed is in preparation, so VIX and SKEW are shown as option-sentiment indicators.","아래 도넛 차트는 공개된 대표 보유를 바탕으로 한 비중 예시이며, 실제 공시 비중과 다를 수 있어요. 따라 사라는 뜻이 아니에요.":"The donut charts below are example weights based on well-known disclosed holdings and may differ from actual filing weights. This is not a suggestion to copy them.","주요 지수와 시장 심리, 섹터와 종목까지 한 화면에서 봐요.":"Major indexes, market sentiment, sectors, and stocks on one screen.","Agio — 시장 공포·탐욕 게이지 | VIX·레짐·핫섹터 무료 대시보드":"Agio — Fear & Greed gauge | Free VIX, regime & hot-sector dashboard","Made by CITRO":"Made by CITRO","Agio는 개발자를 위한 결제 API CITRO가 무료로 제공하는 시장 정보 도구예요. 결제 연동이 필요한 서비스라면 CITRO를 살펴보세요.":"Agio is a free market information tool from CITRO, the payment API for developers. Building a service that needs payments? Take a look at CITRO.","CITRO 결제 API 보기":"See the CITRO payment API","추가":"Add","컴팩트":"Compact","다크":"Dark","불러오는 중…":"Loading…","대조정 선행지표 6":"Six major-correction leading indicators","주요 지수 · VIX · 환율":"Major indexes · VIX · FX","핫섹터 상위 3":"Top 3 hot sectors","내 관심종목":"My watchlist","종목 검색 결과나 Top 20 카드에서 관심종목으로 추가하면 여기에 저장돼요. 이 브라우저에만 저장되고 60초마다 자동 갱신돼요.":"Add symbols from search results or Top 20 cards and they are saved here, only in this browser, auto-refreshing every 60 seconds.","아침 브리핑":"Morning briefing","아침 브리핑 카드":"Morning briefing card","오늘 시장을 카드 하나로 요약했어요. 이미지로 저장하거나 바로 공유해서 매일 아침 확인해 보세요.":"Today's market in one card. Save it as an image or share it right away for your morning check.","Agio 아침 브리핑":"Agio morning briefing","빅테크 등락률":"Big Tech moves","citro.cc/agio · 정보 제공 전용, 투자 권유가 아니에요":"citro.cc/agio · Information only, not investment advice","카드 이미지 저장 (1080×1350)":"Save card image (1080×1350)","이미지로 공유":"Share as image","게이지 기록 (최근 90일)":"Gauge history (last 90 days)","과거 종가로 게이지 점수를 역계산한 기록이에요. 지난 조정 때 게이지가 어디까지 내려갔는지 볼 수 있어요.":"Gauge scores back-computed from past closes, so you can see how low the gauge fell during past corrections.","기록을 불러오고 있어요.":"Loading history.","비상장 소식":"IPO news","비상장 기업 상장 소식":"Private-company IPO news","Stripe·Databricks·OpenAI·Anthropic 같은 큰 비상장 기업의 상장 관련 최신 뉴스 제목이에요. 제목을 누르면 원문으로 이동해요.":"Latest headlines about IPO plans at large private companies like Stripe, Databricks, OpenAI, and Anthropic. Tap a headline to open the original article.","뉴스를 불러오고 있어요.":"Loading news."},PH={"you@example.com": "you@example.com", "티커 예: AAPL, 005930.KS": "Ticker e.g. AAPL, 005930.KS", "목표 가격": "Target price","종목 검색: 티커 입력 예: NVDA, 005930.KS, 000660.KS":"Search ticker e.g. NVDA, 005930.KS, 000660.KS","관심종목 추가: 티커 예: NVDA, 005930.KS":"Add to watchlist: ticker e.g. NVDA, 005930.KS"};
 let lang=localStorage.getItem('citro_lang')||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
 window.__lang=lang;
 window.__t=(ko,en)=>window.__lang==='ko'?ko:en;
