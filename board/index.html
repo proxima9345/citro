@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1인 개발자 익명게시판 · CITRO</title>
+<meta name="description" content="결제·출시에서 막힌 1인 개발자를 위한 익명게시판. 가입 없이 묻고 답하세요.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#2b1608;background:linear-gradient(160deg,#fff 0%,#ffe98a 30%,#ffb347 65%,#ff7a1a 100%);background-attachment:fixed;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 0 18px}
+.logo{font-weight:900;font-size:22px;color:#2b1608;text-decoration:none}
+button{cursor:pointer;border:0;border-radius:999px;padding:9px 16px;font-weight:700;background:#b63c00;color:#fff}
+button.ghost{background:rgba(255,255,255,.65);color:#2b1608}
+.card{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 10px 30px rgba(150,60,0,.15)}
+h1{font-size:30px;margin:6px 0}.sub{color:#5b4232;line-height:1.6}
+input,textarea{width:100%;border:1px solid rgba(150,80,0,.25);border-radius:12px;padding:11px 13px;font:inherit;background:rgba(255,255,255,.9);margin:6px 0}
+textarea{min-height:90px;resize:vertical}
+.meta{font-size:12px;color:#8a6a52}.post h3{margin:4px 0 6px;font-size:17px}.post p{white-space:pre-wrap;line-height:1.65;margin:6px 0}
+.cmt{border-top:1px dashed rgba(150,80,0,.25);padding:9px 0 3px;margin-top:9px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1}
+.small{font-size:12px;padding:6px 11px}.msg{min-height:20px;color:#b63c00;font-weight:700}
+a{color:#b63c00}
+</style></head><body><div class="wrap">
+<header><a class="logo" href="/">🍋 CITRO</a><div class="row"><a href="/agio/">Agio</a><button class="ghost" id="langBtn">EN</button></div></header>
+<h1 id="t-title">1인 개발자 익명게시판</h1>
+<p class="sub" id="t-sub">결제·출시·수익화에서 막힌 점을 가입 없이 익명으로 묻고 답하세요. 링크·광고·개인정보는 올리지 마세요. 신고가 쌓인 글은 숨겨집니다.</p>
+<div class="card">
+<input id="title" maxlength="80" placeholder="제목 (80자 이내)">
+<textarea id="body" maxlength="2000" placeholder="내용 (2,000자 이내). 어디서 막혔는지 구체적으로 적으면 답이 빨라요."></textarea>
+<input id="hp" style="display:none" tabindex="-1" autocomplete="off">
+<div class="row"><button id="postBtn">익명으로 글쓰기</button><span class="msg" id="msg"></span></div>
+</div>
+<div id="list"><div class="card">불러오는 중…</div></div>
+<p class="meta">© 2026 CITRO · <a href="/">홈</a> · <a href="/docs/">개발자 문서</a></p>
+</div>
+<script>
+const API='https://api.citro.cc/board';
+let lang=localStorage.getItem('citro-lang')||(navigator.language.startsWith('ko')?'ko':'en');
+const T={ko:{title:'1인 개발자 익명게시판',sub:'결제·출시·수익화에서 막힌 점을 가입 없이 익명으로 묻고 답하세요. 링크·광고·개인정보는 올리지 마세요. 신고가 쌓인 글은 숨겨집니다.',ph1:'제목 (80자 이내)',ph2:'내용 (2,000자 이내). 어디서 막혔는지 구체적으로 적으면 답이 빨라요.',post:'익명으로 글쓰기',anon:'익명',report:'신고',del:'삭제',cph:'익명 댓글',cbtn:'댓글',empty:'아직 글이 없어요. 첫 질문을 남겨보세요.',fail:'불러오기 실패. 잠시 후 다시 시도해 주세요.',done:'등록됐어요.',rep:'신고했어요.',need:'제목과 내용을 입력해 주세요.'},
+en:{title:'Anonymous board for solo developers',sub:'Ask and answer anonymously about payments, launches, and monetization. No links, ads, or personal info. Reported posts get hidden.',ph1:'Title (80 chars max)',ph2:'Body (2,000 chars max). Be specific about where you are stuck.',post:'Post anonymously',anon:'Anonymous',report:'Report',del:'Delete',cph:'Anonymous comment',cbtn:'Comment',empty:'No posts yet. Ask the first question.',fail:'Failed to load. Please try again shortly.',done:'Posted.',rep:'Reported.',need:'Enter a title and body.'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function applyLang(){const t=T[lang];document.documentElement.lang=lang;
+document.getElementById('t-title').textContent=t.title;document.getElementById('t-sub').textContent=t.sub;
+document.getElementById('title').placeholder=t.ph1;document.getElementById('body').placeholder=t.ph2;
+document.getElementById('postBtn').textContent=t.post;document.getElementById('langBtn').textContent=lang==='ko'?'EN':'한국어';}
+document.getElementById('langBtn').onclick=()=>{lang=lang==='ko'?'en':'ko';localStorage.setItem('citro-lang',lang);applyLang();load();};
+const myTokens=JSON.parse(localStorage.getItem('board-tokens')||'{}');
+async function load(){const t=T[lang];const el=document.getElementById('list');
+try{const r=await fetch(API+'/posts');const d=await r.json();if(!d.ok)throw 0;
+if(!d.posts.length){el.innerHTML='<div class="card">'+t.empty+'</div>';return;}
+el.innerHTML=d.posts.map(p=>'<div class="card post"><div class="meta">'+t.anon+' · '+new Date(p.at).toLocaleString(lang==='ko'?'ko-KR':'en-US')+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.body)+'</p>'+
+(p.comments||[]).map(c=>'<div class="cmt"><span class="meta">'+t.anon+' · '+new Date(c.at).toLocaleString(lang==='ko'?'ko-KR':'en-US')+'</span><p>'+esc(c.body)+'</p></div>').join('')+
+'<div class="row"><input id="c-'+p.id+'" maxlength="500" placeholder="'+t.cph+'"><button class="small" onclick="comment(\''+p.id+'\')">'+t.cbtn+'</button>'+
+'<button class="ghost small" onclick="report(\''+p.id+'\')">'+t.report+'</button>'+
+(myTokens[p.id]?'<button class="ghost small" onclick="del(\''+p.id+'\')">'+t.del+'</button>':'')+'</div></div>').join('');
+}catch(e){el.innerHTML='<div class="card">'+t.fail+'</div>';}}
+async function post(path,data){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const d=await r.json();if(!d.ok)throw new Error(d.error||'error');return d;}
+document.getElementById('postBtn').onclick=async()=>{const t=T[lang];const title=document.getElementById('title').value.trim(),body=document.getElementById('body').value.trim(),msg=document.getElementById('msg');
+if(!title||!body){msg.textContent=t.need;return;}
+try{const d=await post('/posts',{title,body,hp:document.getElementById('hp').value});
+myTokens[d.id]=d.token;localStorage.setItem('board-tokens',JSON.stringify(myTokens));
+document.getElementById('title').value='';document.getElementById('body').value='';msg.textContent=t.done;load();
+}catch(e){msg.textContent=e.message;}};
+window.comment=async id=>{const v=document.getElementById('c-'+id).value.trim();if(!v)return;
+try{await post('/posts/'+id+'/comments',{body:v});load();}catch(e){alert(e.message);}};
+window.report=async id=>{try{await post('/posts/'+id+'/report',{});alert(T[lang].rep);load();}catch(e){alert(e.message);}};
+window.del=async id=>{try{await post('/posts/'+id+'/delete',{token:myTokens[id]});delete myTokens[id];localStorage.setItem('board-tokens',JSON.stringify(myTokens));load();}catch(e){alert(e.message);}};
+applyLang();load();
+</script></body></html>
