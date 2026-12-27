@@ -57,6 +57,17 @@ a{color:var(--deep);font-weight:700}
 </header>
 
 <div class="card">
+  <h2 data-i18n="loginTitle"></h2>
+  <p class="sub" data-i18n="loginSub"></p>
+  <div class="row">
+    <div><label data-i18n="email"></label><input id="login-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+  </div>
+  <button class="btn" id="send-link"></button>
+  <div class="secret" id="recovery-box"><div data-i18n="recoveryOnce"></div><code id="recovery-val"></code></div>
+  <div class="msg" id="login-msg"></div>
+</div>
+
+<div class="card">
   <span class="badge" id="mode-badge"></span>
   <h2 style="margin-top:10px" data-i18n="connectTitle"></h2>
   <p class="sub" data-i18n="connectSub"></p>
@@ -103,7 +114,7 @@ a{color:var(--deep);font-weight:700}
 </div>
 <script>
 const T={
-ko:{dash:"대시보드",connectTitle:"백엔드 연결",connectSub:"실제 백엔드에 연결돼 있어요. 다만 가입·로그인(매직링크 메일 발송)이 아직 준비 중이라, 지금은 로그인 토큰(JWT)이 있어야 실제 데이터를 볼 수 있어요. 토큰은 이 브라우저에만 저장돼요.",
+ko:{dash:"대시보드",loginTitle:"가입 · 로그인",loginSub:"이메일을 넣으면 로그인 링크를 보내드려요. 비밀번호는 없어요. 링크는 15분 안에 한 번만 쓸 수 있어요.",email:"이메일",sendLink:"로그인 링크 받기",linkSent:"메일을 보냈어요. 받은편지함에서 링크를 눌러주세요. (안 보이면 스팸함도 확인)",loginOk:"로그인됐어요. 실제 데이터를 불러왔어요.",loginFail:"링크가 만료됐거나 이미 사용됐어요. 새 링크를 받아주세요.",recoveryOnce:"복구 코드예요. 지금 복사해 안전한 곳에 보관하세요. 다시 볼 수 없어요:",connectTitle:"백엔드 연결",connectSub:"실제 백엔드에 연결돼 있어요. 로그인하면 토큰이 이 브라우저에만 저장돼요.",
 apiBase:"API 주소",jwt:"로그인 토큰 (JWT)",connect:"연결하기",demo:"데모 모드로 보기",
 demoBadge:"데모 모드 — 예시 데이터",liveBadge:"연결됨 — 실제 데이터",
 statsTitle:"오늘 요약",todayRevenue:"오늘 매출",todayCount:"오늘 결제",todayRefund:"오늘 환불",conv:"완료율 (30일)",
@@ -117,7 +128,7 @@ needConnect:"먼저 백엔드에 연결하세요. 데모 모드에서는 발급�
 stepUp:"재인증이 필요해요. 로그인 후 TOTP/복구 코드로 step-up을 먼저 하세요.",
 connFail:"연결 실패: ",connOk:"연결됐어요. 실제 데이터를 불러왔어요.",healthOk:"백엔드 정상 작동 중이에요. 로그인 토큰을 넣으면 실제 데이터를 불러와요.",healthFail:"백엔드에 연결할 수 없어요. 잠시 후 다시 시도하세요.",needLogin:"백엔드는 정상이에요. 로그인 토큰(JWT)이 필요해요 — 가입·로그인은 준비 중이에요.",
 foot:"CITRO는 자금을 보유·정산하지 않아요. 정산은 연동된 PG가 수행합니다"},
-en:{dash:"DASHBOARD",connectTitle:"Connect backend",connectSub:"Connected to the live backend. Sign-up/login (magic-link email) is still being prepared, so a login token (JWT) is required to view live data for now. The token stays in this browser only.",
+en:{dash:"DASHBOARD",loginTitle:"Sign up · Sign in",loginSub:"Enter your email and we'll send a sign-in link. No password. The link works once within 15 minutes.",email:"Email",sendLink:"Email me a sign-in link",linkSent:"Email sent. Click the link in your inbox. (Check spam too)",loginOk:"Signed in. Live data loaded.",loginFail:"That link expired or was already used. Request a new one.",recoveryOnce:"Your recovery codes. Copy them somewhere safe now — they won't be shown again:",connectTitle:"Connect backend",connectSub:"Connected to the live backend. Your login token stays in this browser only.",
 apiBase:"API base URL",jwt:"Login token (JWT)",connect:"Connect",demo:"View demo mode",
 demoBadge:"Demo mode — sample data",liveBadge:"Connected — live data",
 statsTitle:"Today",todayRevenue:"Revenue today",todayCount:"Payments today",todayRefund:"Refunds today",conv:"Completion rate (30d)",
@@ -169,7 +180,7 @@ function render(d){
 function applyLang(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=T[lang][el.dataset.i18n]||'');
- $('connect').textContent=T[lang].connect;$('demo').textContent=T[lang].demo;$('issue').textContent=T[lang].issue;
+ $('connect').textContent=T[lang].connect;$('demo').textContent=T[lang].demo;$('issue').textContent=T[lang].issue;$('send-link').textContent=T[lang].sendLink;
  $('lang-ko').className=lang==='ko'?'on':'';$('lang-en').className=lang==='en'?'on':'';
  render(mode==='demo'?demoData:window._live||demoData);
 }
@@ -213,6 +224,35 @@ async function revokeKey(id){
 $('lang-ko').onclick=()=>{lang='ko';localStorage.setItem('citro-lang',lang);applyLang()};
 $('lang-en').onclick=()=>{lang='en';localStorage.setItem('citro-lang',lang);applyLang()};
 $('api-base').value=localStorage.getItem('citro-api-base')||'https://citro-backend-production.up.railway.app';
+$('jwt').value=localStorage.getItem('citro-jwt')||'';
+$('send-link').onclick=async()=>{
+ const email=$('login-email').value.trim();
+ if(!email)return msg('login-msg',T[lang].email,false);
+ try{
+  const r=await fetch(apiBase()+'/auth/magic-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+  if(!r.ok)throw 0;
+  msg('login-msg',T[lang].linkSent,true);
+ }catch(e){msg('login-msg',T[lang].connFail,false)}
+};
+async function consumeToken(){
+ const token=new URLSearchParams(location.search).get('token');
+ if(!token)return false;
+ history.replaceState(null,'',location.pathname);
+ try{
+  const r=await fetch(apiBase()+'/auth/magic-link/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+  const body=await r.json().catch(()=>({}));
+  if(!r.ok||!body.token)throw 0;
+  localStorage.setItem('citro-jwt',body.token);
+  $('jwt').value=body.token;
+  if(body.recovery_codes&&body.recovery_codes.length){
+   $('recovery-val').textContent=body.recovery_codes.join('  ');
+   $('recovery-box').style.display='block';
+  }
+  await loadLive();
+  msg('login-msg',T[lang].loginOk,true);
+  return true;
+ }catch(e){msg('login-msg',T[lang].loginFail,false);return false}
+}
 applyLang();
-checkHealth();
+consumeToken().then(done=>{if(!done)checkHealth()});
 </script></body></html>
