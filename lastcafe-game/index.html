@@ -1,0 +1,473 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>LAST CAFE 라스트 카페</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#14101f;color:#eee;max-width:480px;margin:auto;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;padding:12px 16px;background:#221a38;font-weight:700;position:sticky;top:0;z-index:5}
+#scene{padding:18px 16px 14px;text-align:center;background:linear-gradient(#3a2a5e,#191228);transition:background .5s}
+#scene.roof{background:linear-gradient(#274b73,#191228)}#scene.forest{background:linear-gradient(#1e5c3a,#121f18)}
+#kafImg{width:100%;height:190px;object-fit:cover;border-radius:16px;display:block;margin-bottom:10px}
+h1{color:#ffb340;letter-spacing:2px}.sub{color:#b9aede;font-size:13px;margin-top:6px;line-height:1.55}
+.badge{display:inline-block;background:#ffb340;color:#221a38;border-radius:20px;padding:2px 12px;font-weight:800;font-size:13px;margin-top:8px}
+main{flex:1;padding:16px 16px 84px}
+#customer{background:#241b3f;border-radius:14px;padding:12px 14px;margin-bottom:12px;line-height:1.5}
+#customer b{color:#ffd60a}
+#orders{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.order{padding:8px 10px;border:2px solid #555;border-radius:10px;background:#fff;color:#222;font-weight:700;font-size:14px}
+.order.cur{border-color:#37d67a;box-shadow:0 0 0 2px #37d67a55}.order.done{opacity:.4}.order.fail{border-color:#ff5252;opacity:.6}
+#bar{position:relative;height:46px;background:#0d0a18;border:2px solid #4a3f73;border-radius:8px;margin:16px 0 6px;overflow:hidden}
+.zone{position:absolute;top:0;bottom:0;background:#8a6d1f55;border-left:2px solid #ffd60a;border-right:2px solid #ffd60a}
+.zone .center{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:#ffd60a}
+.zone.cur{background:#1f7a3d88}.zone.done{opacity:.25}.zone.fail{background:#7a1f1f88}
+#needle{position:absolute;top:0;bottom:0;width:6px;background:#fff;left:0;z-index:2;box-shadow:0 0 8px #fff}
+#badges{position:relative;height:30px;margin-bottom:8px}
+.num{position:absolute;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:#555;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.num.cur{background:#ffd60a;color:#222}.num.done{opacity:.35}.num.fail{background:#ff5252}
+button{background:#ffb340;border:0;border-radius:12px;padding:14px 24px;font-size:18px;font-weight:800;cursor:pointer;color:#221a38}
+button:active{transform:scale(.97)}button:disabled{opacity:.4;cursor:default}
+button.small{padding:6px 12px;font-size:13px;border-radius:8px}
+button.ghost{background:#33265c;color:#e6defc}
+#msg{text-align:center;min-height:44px;font-weight:700;margin:8px;line-height:1.45}
+nav{display:flex;background:#221a38;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:5}
+nav button{flex:1;background:none;color:#b9aede;font-size:14px;padding:13px 0;border-radius:0}
+nav button.on{color:#ffb340}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:#241b3f;border-radius:12px;padding:12px 8px;text-align:center;line-height:1.45}
+.card .e{font-size:36px}.lock{opacity:.4;filter:grayscale(.8)}
+.r-일반{border:2px solid #888}.r-희귀{border:2px solid #4da3ff}.r-영웅{border:2px solid #b45cff}.r-전설{border:2px solid #ffd60a}
+.r-한정{border:2px solid #ff7eb6;background:linear-gradient(#33203f,#241b3f)}
+.card.eq{box-shadow:0 0 0 2px #37d67a}
+.hidden{display:none}small{color:#b9aede}
+.sec{background:#1e1736;border-radius:14px;padding:14px;margin-bottom:14px;line-height:1.6}
+.sec h3{color:#ffb340;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #33265c}
+.row:last-child{border-bottom:0}
+.bar2{height:12px;background:#0d0a18;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar2>div{height:100%;background:linear-gradient(90deg,#ffb340,#ff7eb6)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.day{background:#241b3f;border-radius:10px;padding:8px 2px;font-size:12px}
+.day.got{background:#1f7a3d}.day.today{outline:2px solid #ffd60a}
+#villageScene{font-size:30px;line-height:1.7;letter-spacing:4px;background:#120d22;border-radius:14px;padding:14px;text-align:center;min-height:110px}
+#weatherFx{font-size:15px;letter-spacing:6px;min-height:22px}
+.aff{height:8px;background:#0d0a18;border-radius:4px;overflow:hidden}.aff>div{height:100%;background:#ff7eb6}
+#adModal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:20}
+#adBox{background:#241b3f;border-radius:16px;padding:28px;text-align:center;width:82%;max-width:340px;line-height:1.6}
+</style></head><body>
+<header><span>💰 <span id="gold">0</span></span><span id="state">READY</span><span>💎 <span id="dia">0</span></span></header>
+<div id="scene"><img id="kafImg" src="assets/scene_cafe.png" alt="라스트 카페 마을"><h1>LAST CAFE</h1><div>라스트 카페</div>
+<p class="sub">세계는 무너졌다. 하지만 이 거처에는 아직 불이 켜져 있다.<br>생존자에게 마지막 한 잔을 내려라. (Kaf와 함께)</p>
+<p id="weatherFx"></p><span class="badge" id="shelterBadge">⛰️ 절벽 거처</span>
+<p class="sub">누적 손님 <b id="served">0</b>명 · ❤️ <span id="lives">3</span> · 🔥 콤보 <span id="combo">0</span></p></div>
+<main>
+<section id="tab-play">
+<div id="customer"></div>
+<div id="orders"></div>
+<div id="bar"><div id="needle"></div></div><div id="badges"></div>
+<div id="msg">영업 시작을 누르세요</div>
+<div style="text-align:center"><button id="action">영업 시작</button></div>
+<div style="text-align:center;margin-top:12px"><button class="small ghost" id="adRevive">📺 광고 보고 부활 (실수 회복)</button></div>
+<p class="sub" style="text-align:center;margin-top:14px">손님 주문 1~4개, 메뉴마다 번호 멈춤선이 따로 생깁니다. 1번부터 순서대로 각 선의 노란 중앙에서 탭하면 PERFECT.<br>
+✓ 보유 레시피 = 판매가 ×2 · 판정폭 보너스 / 🔒 미보유 = 기본가<br>전부 맞추면 세트 보너스, 실수 3번이면 영업 종료.</p>
+<div class="sec" id="eventBanner" style="margin-top:14px"></div>
+</section>
+
+<section id="tab-cup" class="hidden">
+<div class="sec"><h3>🌸 한정 컵 8종 (컵당 ₩1,000)</h3>
+<p class="sub">구매 = Lv1, 재구매 = 강화. 최대 Lv5, 능력치는 Lv5에서 2배. 뽑기 풀에는 없음 — 확률 없이 직접 구매만 가능.<br>장착한 컵 1개의 효과가 적용됩니다. <span id="eqInfo"></span></p><br>
+<div class="grid2" id="limitedCups"></div></div>
+<div class="sec"><h3>컵 컬렉션 (뽑기)</h3><br><div class="grid" id="cups"></div></div>
+</section>
+
+<section id="tab-recipe" class="hidden"><div class="sec"><h3>레시피 19종</h3>
+<p class="sub">보유 레시피는 판매가 ×2 + 멈춤선 확대. 등급이 높을수록 비싸지만 선이 좁아집니다.</p><div id="recipes"></div></div></section>
+
+<section id="tab-gacha" class="hidden"><div class="sec" style="text-align:center"><h3>컵 뽑기</h3>
+<div id="gachaResult" style="font-size:64px">🎁</div><p id="gachaMsg" class="sub">다이아 10개로 컵 1개 뽑기</p>
+<p class="sub">확률: 일반 55% · 희귀 30% · 영웅 12% · 전설 3%<br>천장: <b id="pity">0</b>/30회 — 30회 안에 전설 확정</p><br>
+<button id="gachaBtn">뽑기 (💎10)</button><br><br>
+<button class="small ghost" id="adGacha">📺 광고 보고 무료 뽑기</button></div></section>
+
+<section id="tab-shop" class="hidden">
+<div class="sec"><h3>상점</h3><div id="shopRows"></div>
+<p class="sub">결제는 아직 테스트 모드입니다. 누르면 무료 지급됩니다. 실제 출시는 Google Play Billing 연동 후.</p></div>
+<div class="sec"><h3>🌸 한정 컵 (상점 하단)</h3><div id="shopLimited"></div>
+<label class="sub"><input type="checkbox" id="testAllCups" checked> 테스트 모드: 시즌과 무관하게 전부 구매 가능 (출시 시 시즌 기간 한정 판매로 전환)</label></div>
+<div class="sec"><h3>📺 광고 보상</h3>
+<div class="row"><span>다이아 +15 (하루 3회)</span><button class="small" id="adDia">광고 보기</button></div>
+<div class="row"><span>무료 뽑기 1회 (하루 2회)</span><button class="small" id="adGacha2">광고 보기</button></div>
+<div class="row"><span>부활 · 실수 회복 (영업 종료 시)</span><button class="small" id="adRevive2">광고 보기</button></div>
+<p class="sub" id="adInfo"></p></div>
+<div class="sec"><h3>👥 친구 초대 (유입)</h3>
+<p class="sub">초대 코드 <b>LASTCAFE-KAF</b> · 서버 연동 후 초대자·피초대자 모두 💎30 지급 구조</p><br>
+<button class="small" id="shareBtn">공유하기</button></div>
+</section>
+
+<section id="tab-village" class="hidden">
+<div class="sec"><h3>🏘️ 라스트 카페 마을</h3>
+<div id="villageScene"></div>
+<p class="sub" id="villageInfo" style="margin-top:8px"></p>
+<p class="sub" id="weatherInfo"></p></div>
+<div class="sec"><h3>📖 마을 이야기</h3><div id="villageStory"></div></div>
+<div class="sec"><h3>🔨 시설 건설 · 업그레이드</h3>
+<p class="sub">시설은 마을 풍경과 영업 효과를 함께 바꿉니다. 골드로 건설, 최대 Lv5.</p><div id="facilities"></div></div>
+<div class="sec"><h3>🧑‍🤝‍🧑 주민들</h3>
+<p class="sub">손님을 응대할수록 호감도가 오르고, 주민 이야기가 3장까지 열립니다.</p><div id="residents"></div></div>
+<div class="sec"><h3>🎪 오늘의 마을 이벤트</h3><div id="villageEvent"></div></div>
+<div class="sec"><h3>📚 수집 도감</h3><div id="dex"></div></div>
+<div class="sec"><h3>🎨 마을 스킨 (과금)</h3><div id="skins"></div>
+<p class="sub">결제는 테스트 모드입니다. 출시 시 Play Billing 연동.</p></div>
+</section>
+
+<section id="tab-benefit" class="hidden">
+<div class="sec"><h3>📅 일일 출석</h3><div class="days" id="attendDays"></div><br>
+<button class="small" id="attendBtn">오늘 출석 보상 받기</button> <span class="sub" id="attendInfo"></span></div>
+<div class="sec"><h3>🎯 일일 미션</h3><div id="missions"></div></div>
+<div class="sec"><h3>🎟️ 시즌 패스 — 첫 번째 겨울</h3>
+<p class="sub">패스 XP <b id="passXp">0</b> · 레벨 <b id="passLv">0</b>/10 <span id="passPremium"></span></p>
+<div class="bar2"><div id="passBar" style="width:0%"></div></div>
+<div id="passRows"></div></div>
+<div class="sec"><h3>🏆 랭킹</h3><div id="ranking"></div>
+<p class="sub">서버 연동 예정 자리입니다. 내 최고 기록만 실측, 나머지는 예시 표시.</p></div>
+<div class="sec"><h3>📖 손님 이야기</h3><div id="stories"></div></div>
+</section>
+</main>
+<nav>
+<button data-t="play" class="on">영업</button><button data-t="cup">컵</button><button data-t="recipe">레시피</button>
+<button data-t="gacha">뽑기</button><button data-t="shop">상점</button><button data-t="village">마을</button><button data-t="benefit">혜택</button>
+</nav>
+<div id="adModal"><div id="adBox"><div style="font-size:52px">📺</div><p><b>광고 재생 중 (테스트)</b></p>
+<p class="sub">실제 출시 시 AdMob 보상형 광고가 들어갈 자리입니다.</p>
+<div class="bar2"><div id="adBar" style="width:0%"></div></div><p class="sub" id="adCount"></p></div></div>
+<script>
+// ---------- 데이터 ----------
+const CUPS=[["보온병","🍶","일반"],["머그컵","☕","일반"],["유리컵","🥛","일반"],["텀블러","🧋","희귀"],["도자기잔","🍵","희귀"],["황동컵","🏆","영웅"],["크리스탈잔","🥂","영웅"],["Kaf의 잔","☕","전설"]];
+// 한정 컵 8종: [이름, 이모지, 효과 설명(Lv1), 효과 키/값, 시즌]
+const LIMITED=[
+["설날 복주머니","🧧","코인 +20%, 세트 보너스 +25%",{coin:20,set:25},"설날"],
+["추석 보름달","🌕","판정폭 +6%, 코인 +10%",{width:6,coin:10},"추석"],
+["할로윈 잭오랜턴","🎃","실수 15% 확률로 무효, 코인 +10%",{save:15,coin:10},"할로윈"],
+["크리스마스 산타","🎅","PERFECT 보상 +50%, 코인 +10%",{perfect:50,coin:10},"크리스마스"],
+["봄 벚꽃","🌸","가늠선 감속 12%, 판정폭 +2%",{slow:12,width:2},"봄"],
+["여름 얼음","🧊","실수해도 콤보 40% 유지, 감속 5%",{comboKeep:40,slow:5},"여름"],
+["가을 단풍","🍁","코인 +40%",{coin:40},"가을"],
+["겨울 설원","❄️","목숨 +1, 판정폭 +3%",{life:1,width:3},"겨울"]];
+// 메뉴 19종: [이름, 분류, 등급1~5, 가격] 등급 분포 5/5/4/3/2
+const MENU=[
+["아메리카노","커피",1,20],["에스프레소","커피",1,18],["보리차","차",1,15],["둥글레차","차",1,15],["건빵","디저트",1,16],
+["라떼","커피",2,28],["카푸치노","커피",2,30],["녹차","차",2,26],["꿀떡","디저트",2,27],["군고구마","디저트",2,29],
+["모카","커피",3,40],["바닐라 라떼","커피",3,42],["유자차","차",3,38],["약과","디저트",3,41],
+["핸드드립","커피",4,58],["대추차","차",4,55],["밤양갱","디저트",4,56],
+["아이리시 커피","커피",5,80],["생존자 특제 블렌드","커피",5,95]];
+const CUSTOMERS=[
+["🧕","할머니 순자","전쟁 전엔 매일 아침 라떼를 마셨단다.",0],
+["🧑‍🚀","정찰병 민준","절벽 아래서 연기가 보이더군요. 커피 냄새였어요.",3],
+["👧","아이 하린","아저씨, 따뜻한 거 주세요. 손이 얼었어요.",8],
+["🧔","기술자 도윤","발전기 고쳐줄게. 대신 핸드드립 한 잔.",15],
+["👩‍⚕️","간호사 서연","밤 근무 끝나면 여기 불빛만 보고 걸어와요.",25],
+["🦉","이름 없는 손님","…이 카페, 마지막까지 남아 있군.",40]];
+const SHELTERS=[["⛰️ 절벽 거처","",1,2,0],["🏙️ 옥상 거처","roof",1,3,15],["🌲 숲 거처","forest",1,4,40]];
+const ATTEND=[[50,"G"],[5,"💎"],[100,"G"],[10,"💎"],[150,"G"],[15,"💎"],[30,"💎"]];
+const MISSIONS=[["손님 5명 응대","serve",5,5],["PERFECT 3회","perfect",3,5],["골드 500 획득","earn",500,10]];
+const PASS_FREE=[[100,"G"],[5,"💎"],[150,"G"],[8,"💎"],[200,"G"],[10,"💎"],[300,"G"],[12,"💎"],[400,"G"],[20,"💎"]];
+const PASS_PREM=[[300,"G"],[15,"💎"],[400,"G"],[20,"💎"],[500,"G"],[25,"💎"],[700,"G"],[30,"💎"],[900,"G"],[50,"💎"]];
+
+// ---------- 마을 데이터 (종말 노점상 × 하코니와 감성) ----------
+const FACILITIES=[
+["모닥불","🔥",200,"코인 +3%/Lv",{coin:3}],["우물","💧",300,"판정폭 +1.5%/Lv",{width:1.5}],
+["텃밭","🥕",400,"세트 보너스 +4%/Lv",{set:4}],["온실","🌿",700,"가늠선 감속 2%/Lv",{slow:2}],
+["작업대","🔨",900,"PERFECT 보상 +6%/Lv",{perfect:6}],["발전기","💡",1400,"코인 +5%/Lv",{coin:5}],
+["주민 숙소","🏠",2000,"실수 무효 2%/Lv",{save:2}],["노점 시장","🎪",3000,"코인 +8%/Lv · 마을의 심장",{coin:8}]];
+const WEATHERS=[
+["맑은 종말","☀️","평온한 날. 효과 없음",{}],["잿빛 비","🌧️","손님이 따뜻한 걸 찾는다 · 코인 +15%",{coin:15}],
+["첫눈","❄️","가늠선 감속 8%",{slow:8}],["황사","🌪️","판정폭 -5% · 코인 +25%",{width:-5,coin:25}],
+["오로라","🌌","PERFECT 보상 +30%",{perfect:30}],["폭풍 전야","⛈️","실수 무효 +10%",{save:10}]];
+const SKINS=[["기본 마을","🏘️",0],["벚꽃 마을","🌸",1900],["눈 내리는 마을","☃️",1900],["할로윈 마을","🎃",2900],["황금 노점","👑",4900]];
+const RESIDENT_STORIES=[
+["순자는 전쟁 전 카페 사장이었다.","순자가 옛 레시피 노트를 건넸다.","순자: 여기가 내 두 번째 가게야."],
+["민준은 매일 절벽을 순찰한다.","민준이 지도에 안전한 길을 표시해줬다.","민준: 이 불빛이 길잡이야."],
+["하린은 그림을 그려 벽에 붙였다.","하린의 그림 속 카페엔 사람이 가득하다.","하린: 언젠가 진짜로 이렇게 될 거야."],
+["도윤이 발전기를 손봤다.","도윤은 잃은 동생 이야기를 했다.","도윤: 커피값은 기술로 갚을게."],
+["서연은 밤마다 환자를 돌본다.","서연이 약초 텃밭을 제안했다.","서연: 따뜻한 한 잔이 약이야."],
+["이름 없는 손님은 말을 아낀다.","그가 오래된 동전을 놓고 갔다.","…다음 겨울에도 여기 있길."]];
+const VILLAGE_STORY=[
+[0,"프롤로그 — 무너진 세상, 절벽 끝 노점에 불이 켜졌다."],
+[10,"1장 — 손님이 늘자 모닥불 둘레에 사람이 모이기 시작했다."],
+[25,"2장 — 옥상에 텃밭이 생기고, 마을이라 부를 수 있게 됐다."],
+[50,"3장 — 숲 거처에 노점 시장이 열렸다. 종말에도 장은 선다."],
+[100,"4장 — 라스트 카페는 생존자들의 지도에 표시되는 장소가 됐다."]];
+
+// ---------- 상태 ----------
+const today=()=>new Date().toLocaleDateString("sv-SE");
+let old=JSON.parse(localStorage.getItem("lsc")||"null");
+let S=JSON.parse(localStorage.getItem("lastcafe2")||"null")||{
+ gold:old?old.gold:396,dia:old?old.dia:50,served:0,perfects:0,bestCombo:0,bestScore:0,
+ cups:old?old.cups:[0],limited:{},equipped:null,recipes:[0,1],pity:0,
+ attend:{last:"",streak:0},mission:{date:"",serve:0,perfect:0,earn:0,claimed:[]},
+ pass:{xp:0,premium:false,claimedF:[],claimedP:[]},
+ ad:{date:"",dia:0,gacha:0,revive:0},removeAds:false,combo:0,
+ village:{fac:{},aff:{},menuDex:{},skin:0,skins:[0],eventDate:"",eventClaimed:false}};
+if(!S.village)S.village={fac:{},aff:{},menuDex:{},skin:0,skins:[0],eventDate:"",eventClaimed:false};
+if(S.mission.date!==today())S.mission={date:today(),serve:0,perfect:0,earn:0,claimed:[]};
+if(S.ad.date!==today())S.ad={date:today(),dia:0,gacha:0,revive:0};
+let save=()=>localStorage.setItem("lastcafe2",JSON.stringify(S));
+let playing=false,closed=false,orders=[],cur=0,zones=[],pos=0,dir=1,speed=0,lives=3,raf,customer=null,sessionScore=0;
+const $=id=>document.getElementById(id);
+const shelter=()=>SHELTERS[S.served>=40?2:S.served>=15?1:0];
+function weather(){const d=today().split("-").reduce((a,x)=>a+ +x,0);return WEATHERS[d%WEATHERS.length]}
+function season(){const m=new Date().getMonth()+1;return m<=2||m===12?"겨울":m<=5?"봄":m<=8?"여름":"가을"}
+function eff(){ // 장착 한정 컵 + 시설 + 날씨 효과 합산
+ const e={coin:0,set:0,width:0,perfect:0,slow:0,save:0,comboKeep:0,life:0};
+ if(S.equipped!=null&&S.limited[S.equipped]){
+  const lv=S.limited[S.equipped],scale=1+(lv-1)*0.25,src=LIMITED[S.equipped][3];
+  for(const k in src)e[k]+=src[k]*scale}
+ FACILITIES.forEach((f,i)=>{const lv=S.village.fac[i]||0;for(const k in f[4])e[k]+=f[4][k]*lv});
+ const w=weather()[3];for(const k in w)e[k]+=w[k];
+ return e}
+function addGold(n){n=Math.round(n);S.gold+=n;S.mission.earn+=n;return n}
+function addPassXp(n){S.pass.xp+=n}
+
+// ---------- 렌더 ----------
+function render(){
+ const sh=shelter();
+ $("gold").textContent=S.gold;$("dia").textContent=S.dia;$("served").textContent=S.served;
+ $("lives").textContent=lives;$("combo").textContent=S.combo;
+ $("shelterBadge").textContent=sh[0]+(sh[2]===sh[3]?"":` · 주문 ${sh[2]}~${sh[3]}개`);
+ $("scene").className=sh[1];
+ $("eqInfo").textContent=S.equipped!=null&&S.limited[S.equipped]?`현재 장착: ${LIMITED[S.equipped][0]} Lv${S.limited[S.equipped]}`:"장착 중인 한정 컵 없음";
+ $("limitedCups").innerHTML=LIMITED.map((c,i)=>{const lv=S.limited[i]||0;
+  return `<div class="card r-한정 ${S.equipped===i?"eq":""}"><div class="e">${c[1]}</div><b>${c[0]}</b><br><small>한정 · ${c[4]} 시즌</small><br><small>${c[2]}</small><br>
+  ${lv?`<b>Lv${lv}${lv>=5?" MAX":""}</b><br>`:``}
+  ${lv<5?`<button class="small" onclick="buyLimited(${i})">${lv?"강화":"구매"} ₩1,000</button>`:""}
+  ${lv?`<button class="small ghost" onclick="equip(${i})">${S.equipped===i?"장착 중":"장착"}</button>`:""}</div>`}).join("");
+ $("cups").innerHTML=CUPS.map((c,i)=>`<div class="card r-${c[2]} ${S.cups.includes(i)?"":"lock"}"><div class="e">${c[1]}</div>${S.cups.includes(i)?c[0]:"???"}<br><small>${c[2]}</small></div>`).join("");
+ $("recipes").innerHTML=["커피","차","디저트"].map(cat=>`<p style="margin-top:10px"><b>${cat}</b></p>`+
+  MENU.map((m,i)=>m[1]!==cat?"":`<div class="row"><span>${S.recipes.includes(i)?"✓":"🔒"} ${m[0]} <small>${"★".repeat(m[2])} · ${m[3]}G</small></span>
+  ${S.recipes.includes(i)?"<small>×2 적용</small>":`<button class="small" onclick="buyRecipe(${i})">해금 ${m[3]*10}G</button>`}</div>`).join("")).join("");
+ $("pity").textContent=S.pity;
+ $("shopRows").innerHTML=`
+  <div class="row"><span>💎 다이아 50개</span><button class="small" onclick="buyDia()">₩1,100 체험</button></div>
+  <div class="row"><span>💎 다이아 300개</span><button class="small" onclick="buyDia(300)">₩5,500 체험</button></div>
+  <div class="row"><span>🚫 광고 제거 ${S.removeAds?"(보유)":""}</span><button class="small" onclick="buyNoAds()" ${S.removeAds?"disabled":""}>₩4,400 체험</button></div>
+  <div class="row"><span>🎟️ 시즌 패스 프리미엄 ${S.pass.premium?"(보유)":""}</span><button class="small" onclick="buyPass()" ${S.pass.premium?"disabled":""}>₩4,900 체험</button></div>`;
+ $("shopLimited").innerHTML=LIMITED.map((c,i)=>{const lv=S.limited[i]||0;
+  return `<div class="row"><span>${c[1]} ${c[0]} ${lv?`Lv${lv}`:""}<br><small>${c[2]}</small></span>
+  ${lv<5?`<button class="small" onclick="buyLimited(${i})">₩1,000</button>`:"<small>MAX</small>"}</div>`}).join("");
+ $("adInfo").textContent=`오늘 사용: 다이아 ${S.ad.dia}/3 · 뽑기 ${S.ad.gacha}/2 · 부활 ${S.ad.revive}회`+(S.removeAds?" · 광고 제거 보유(즉시 지급)":"");
+ const week=Math.floor(Date.now()/6048e5),feat=LIMITED[week%8];
+ $("eventBanner").innerHTML=`<h3>🎉 이번 주 이벤트</h3><p>${feat[1]} <b>${feat[0]}</b> 시즌 컵 주목 중 — ${feat[2]}<br><small>주간 이벤트·시즌 컵 로테이션 자리 (출시 시 기간 한정 판매)</small></p>`;
+ // 출석
+ const claimedToday=S.attend.last===today(),cycleDay=((S.attend.streak-(claimedToday?1:0))%7+7)%7;
+ $("attendDays").innerHTML=ATTEND.map((r,i)=>`<div class="day ${i<cycleDay||(claimedToday&&i===cycleDay)?"got":""} ${i===cycleDay&&!claimedToday?"today":""}">${i+1}일<br>${r[1]==="G"?"💰":"💎"}${r[0]}</div>`).join("");
+ $("attendBtn").disabled=claimedToday;
+ $("attendInfo").textContent=claimedToday?`연속 ${S.attend.streak}일 출석 중`:"매일 접속하면 보상이 커집니다";
+ // 미션
+ $("missions").innerHTML=MISSIONS.map((m,i)=>{const v=S.mission[m[1]],done=v>=m[2],got=S.mission.claimed.includes(i);
+  return `<div class="row"><span>${m[0]} <small>${Math.min(v,m[2])}/${m[2]}</small></span>
+  <button class="small" onclick="claimMission(${i})" ${done&&!got?"":"disabled"}>${got?"수령 완료":`💎${m[3]} 받기`}</button></div>`}).join("");
+ // 패스
+ const lv=Math.min(10,Math.floor(S.pass.xp/100));
+ $("passXp").textContent=S.pass.xp;$("passLv").textContent=lv;
+ $("passPremium").textContent=S.pass.premium?"· 프리미엄 보유":"· 프리미엄 미보유 (상점에서 구매)";
+ $("passBar").style.width=Math.min(100,S.pass.xp/10)+"%";
+ $("passRows").innerHTML=PASS_FREE.map((r,i)=>`<div class="row"><span>Lv${i+1} 무료 ${r[1]==="G"?"💰":"💎"}${r[0]} / 프리미엄 ${PASS_PREM[i][1]==="G"?"💰":"💎"}${PASS_PREM[i][0]}</span>
+  <span><button class="small" onclick="claimPass(${i},false)" ${lv>i&&!S.pass.claimedF.includes(i)?"":"disabled"}>무료</button>
+  <button class="small" onclick="claimPass(${i},true)" ${lv>i&&S.pass.premium&&!S.pass.claimedP.includes(i)?"":"disabled"}>프리미엄</button></span></div>`).join("");
+ // 랭킹 (자리)
+ const rows=[["예시 · 밤의 바리스타",9820],["예시 · 절벽의 Kaf",7410],["나 (최고 기록)",S.bestScore],["예시 · 숲지기",3120]]
+  .sort((a,b)=>b[1]-a[1]);
+ $("ranking").innerHTML=rows.map((r,i)=>`<div class="row"><span>${i+1}위 ${r[0]}</span><b>${r[1].toLocaleString()}</b></div>`).join("")+
+  `<p class="sub">최고 콤보 ${S.bestCombo} · 누적 PERFECT ${S.perfects}회</p>`;
+ renderVillage();
+ $("stories").innerHTML=CUSTOMERS.map(c=>S.served>=c[3]
+  ?`<div class="row"><span>${c[0]} <b>${c[1]}</b><br><small>"${c[2]}"</small></span></div>`
+  :`<div class="row"><span>🔒 ??? <small>누적 손님 ${c[3]}명에서 등장</small></span></div>`).join("");
+ if(!customer)pickCustomer();
+ save();
+}
+function facCost(i){const lv=S.village.fac[i]||0;return Math.round(FACILITIES[i][2]*Math.pow(1.8,lv))}
+function renderVillage(){
+ const w=weather(),skin=SKINS[S.village.skin];
+ const built=FACILITIES.map((f,i)=>(S.village.fac[i]||0)>0?f[1].repeat(Math.min(3,S.village.fac[i])):"·").join(" ");
+ const pop=3+Math.floor(S.served/5)+Object.values(S.village.fac).reduce((a,x)=>a+x,0);
+ $("villageScene").innerHTML=`${skin[1]} ☕ ${built}<br><small>⛰️ 절벽 · 🏠 숙소 · 🔥 모닥불 둘레의 작은 마을</small>`;
+ $("villageInfo").innerHTML=`인구 <b>${pop}명</b> · 시설 ${Object.keys(S.village.fac).filter(k=>S.village.fac[k]>0).length}/8종 · 누적 손님 ${S.served}명 · 스킨 ${skin[0]}`;
+ $("weatherInfo").innerHTML=`${w[1]} 오늘 날씨: <b>${w[0]}</b> (${season()}) — ${w[2]}`;
+ $("weatherFx").textContent=w[1].repeat(6);
+ $("villageStory").innerHTML=VILLAGE_STORY.map(v=>S.served>=v[0]
+  ?`<div class="row"><span>📖 ${v[1]}</span></div>`
+  :`<div class="row"><span>🔒 누적 손님 ${v[0]}명에서 다음 이야기</span></div>`).join("");
+ $("facilities").innerHTML=FACILITIES.map((f,i)=>{const lv=S.village.fac[i]||0;
+  return `<div class="row"><span>${f[1]} <b>${f[0]}</b> ${lv?`Lv${lv}`:"미건설"}<br><small>${f[3]}</small></span>
+  ${lv<5?`<button class="small" onclick="buildFac(${i})">${lv?"업그레이드":"건설"} ${facCost(i)}G</button>`:"<small>MAX</small>"}</div>`}).join("");
+ $("residents").innerHTML=CUSTOMERS.map((c,i)=>{const aff=S.village.aff[i]||0,chap=Math.min(3,Math.floor(aff/3));
+  const locked=S.served<c[3];
+  return `<div class="row"><span>${locked?"🔒":c[0]} <b>${locked?"???":c[1]}</b> <small>호감도 ${aff} · 이야기 ${chap}/3장</small>
+  <div class="aff"><div style="width:${Math.min(100,aff/9*100)}%"></div></div>
+  ${chap?`<small>${RESIDENT_STORIES[i][chap-1]}</small>`:`<small>${locked?`누적 손님 ${c[3]}명에서 등장`:"3번 응대하면 이야기가 열립니다"}</small>`}</span></div>`}).join("");
+ const evClaimed=S.village.eventDate===today()&&S.village.eventClaimed;
+ $("villageEvent").innerHTML=`<div class="row"><span>🧳 떠돌이 상인 도착!<br><small>오늘만: 골드 300G → 다이아 12개 교환</small></span>
+  <button class="small" onclick="villageEvent()" ${evClaimed?"disabled":""}>${evClaimed?"거래 완료":"교환"}</button></div>
+  <div class="row"><span>🎉 마을 축제 준비<br><small>시설 4종 건설 시 축제 개방 (현재 ${Object.keys(S.village.fac).filter(k=>S.village.fac[k]>0).length}/4)</small></span></div>`;
+ const menuSeen=Object.keys(S.village.menuDex).length;
+ $("dex").innerHTML=`
+  <div class="row"><span>🍽️ 메뉴 도감</span><b>${menuSeen}/19</b></div>
+  <div class="row"><span>☕ 컵 도감</span><b>${S.cups.length}/8</b></div>
+  <div class="row"><span>🌸 한정 컵</span><b>${Object.keys(S.limited).length}/8</b></div>
+  <div class="row"><span>🧑 주민 이야기</span><b>${CUSTOMERS.reduce((a,_,i)=>a+Math.min(3,Math.floor((S.village.aff[i]||0)/3)),0)}/18장</b></div>
+  <div class="row"><span>🔨 시설</span><b>${Object.keys(S.village.fac).filter(k=>S.village.fac[k]>0).length}/8</b></div>`;
+ $("skins").innerHTML=SKINS.map((sk,i)=>{const own=S.village.skins.includes(i);
+  return `<div class="row"><span>${sk[1]} ${sk[0]}</span>
+  ${own?`<button class="small ${S.village.skin===i?"":"ghost"}" onclick="setSkin(${i})">${S.village.skin===i?"적용 중":"적용"}</button>`
+       :`<button class="small" onclick="buySkin(${i})">₩${sk[2].toLocaleString()}</button>`}</div>`}).join("");
+}
+function buildFac(i){const c=facCost(i);if(S.gold<c)return alert("골드 부족");
+ S.gold-=c;S.village.fac[i]=(S.village.fac[i]||0)+1;addPassXp(15);
+ alert(`${FACILITIES[i][1]} ${FACILITIES[i][0]} Lv${S.village.fac[i]} 완성! 마을이 조금 자랐습니다.`);render()}
+function buySkin(i){if(!S.village.skins.includes(i))S.village.skins.push(i);S.village.skin=i;render()}
+function setSkin(i){S.village.skin=i;render()}
+function villageEvent(){if(S.village.eventDate===today()&&S.village.eventClaimed)return;
+ if(S.gold<300)return alert("골드 300G 필요");
+ S.gold-=300;S.dia+=12;S.village.eventDate=today();S.village.eventClaimed=true;render()}
+function pickCustomer(){
+ const pool=CUSTOMERS.filter(c=>S.served>=c[3]);
+ customer=pool[Math.floor(Math.random()*pool.length)];
+ $("customer").innerHTML=`${customer[0]} <b>${customer[1]}</b><br>"${customer[2]}"`;
+}
+
+// ---------- 상점/구매 (테스트 모드) ----------
+function buyLimited(i){const lv=S.limited[i]||0;if(lv>=5)return;
+ S.limited[i]=lv+1;if(S.equipped==null)S.equipped=i;
+ alert(`${LIMITED[i][0]} Lv${lv+1} ${lv?"강화":"구매"} 완료 (테스트 모드 무료 지급)`);
+ render()}
+function equip(i){S.equipped=S.equipped===i?null:i;render()}
+function buyRecipe(i){const c=MENU[i][3]*10;if(S.gold<c)return alert("골드 부족");
+ S.gold-=c;S.recipes.push(i);render()}
+function buyDia(n){S.dia+=(n||50);render()}
+function buyNoAds(){S.removeAds=true;render()}
+function buyPass(){S.pass.premium=true;render()}
+$("shareBtn").onclick=async()=>{const text="라스트 카페에서 마지막 한 잔 어때? 초대 코드 LASTCAFE-KAF";
+ if(navigator.share)try{await navigator.share({title:"LAST CAFE 라스트 카페",text})}catch(e){}
+ else{try{await navigator.clipboard.writeText(text);alert("초대 문구가 복사됐습니다")}catch(e){alert(text)}}};
+
+// ---------- 혜택 ----------
+$("attendBtn").onclick=()=>{if(S.attend.last===today())return;
+ const y=new Date(Date.now()-864e5).toLocaleDateString("sv-SE");
+ S.attend.streak=S.attend.last===y?S.attend.streak+1:1;S.attend.last=today();
+ const r=ATTEND[(S.attend.streak-1)%7];
+ if(r[1]==="G")addGold(r[0]);else S.dia+=r[0];
+ addPassXp(20);alert(`출석 ${S.attend.streak}일차 보상: ${r[1]==="G"?"💰":"💎"}${r[0]}`);render()};
+function claimMission(i){const m=MISSIONS[i];
+ if(S.mission[m[1]]<m[2]||S.mission.claimed.includes(i))return;
+ S.mission.claimed.push(i);S.dia+=m[3];addPassXp(20);render()}
+function claimPass(i,prem){const lv=Math.min(10,Math.floor(S.pass.xp/100));
+ if(lv<=i)return;const list=prem?S.pass.claimedP:S.pass.claimedF;
+ if(list.includes(i)||(prem&&!S.pass.premium))return;
+ list.push(i);const r=(prem?PASS_PREM:PASS_FREE)[i];
+ if(r[1]==="G")addGold(r[0]);else S.dia+=r[0];render()}
+
+// ---------- 광고 보상 (자리) ----------
+function watchAd(kind,reward){
+ if(kind==="dia"&&S.ad.dia>=3)return alert("오늘 다이아 광고 횟수를 다 썼습니다");
+ if(kind==="gacha"&&S.ad.gacha>=2)return alert("오늘 무료 뽑기 광고 횟수를 다 썼습니다");
+ const give=()=>{S.ad[kind]++;reward();render()};
+ if(S.removeAds)return give();
+ $("adModal").style.display="flex";let t=0;
+ const iv=setInterval(()=>{t+=100;$("adBar").style.width=(t/30)+"%";
+  $("adCount").textContent=`보상까지 ${Math.max(0,3-Math.floor(t/1000))}초`;
+  if(t>=3000){clearInterval(iv);$("adModal").style.display="none";give()}},100);
+}
+function adRevive(){if(!closed)return alert("영업 종료 후에만 부활할 수 있습니다");
+ watchAd("revive",()=>{closed=false;lives=1;$("state").textContent="READY";
+  $("msg").textContent="부활! 목숨 1개로 영업을 이어갑니다.";$("action").textContent="영업 시작"})}
+$("adRevive").onclick=adRevive;$("adRevive2").onclick=adRevive;
+$("adDia").onclick=()=>watchAd("dia",()=>{S.dia+=15});
+const adGachaFn=()=>watchAd("gacha",()=>doGacha(true));
+$("adGacha").onclick=adGachaFn;$("adGacha2").onclick=adGachaFn;
+
+// ---------- 뽑기 ----------
+function doGacha(free){
+ if(!free){if(S.dia<10)return $("gachaMsg").textContent="다이아 부족!";S.dia-=10}
+ S.pity++;let idx;
+ if(S.pity>=30){idx=7;S.pity=0}
+ else{const r=Math.random();idx=r<.55?Math.floor(Math.random()*3):r<.85?3+Math.floor(Math.random()*2):r<.97?5+Math.floor(Math.random()*2):7;
+  if(idx===7)S.pity=0}
+ const isNew=!S.cups.includes(idx);
+ if(isNew)S.cups.push(idx);else addGold(30);
+ $("gachaResult").textContent=CUPS[idx][1];
+ $("gachaMsg").textContent=`[${CUPS[idx][2]}] ${CUPS[idx][0]} ${isNew?"NEW!":"중복 → +30G"}`;
+ render()}
+$("gachaBtn").onclick=()=>doGacha(false);
+
+// ---------- 영업 ----------
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+ ["play","cup","recipe","gacha","shop","village","benefit"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.t));render()});
+function start(){
+ const e=eff(),sh=shelter();
+ playing=true;closed=false;cur=0;sessionScore=0;
+ lives=3+Math.round(e.life);
+ const n=sh[2]+Math.floor(Math.random()*(sh[3]-sh[2]+1));
+ orders=Array.from({length:n},()=>Math.floor(Math.random()*MENU.length));
+ // 메뉴별 멈춤선: 위치 무작위 셔플, 등급 높을수록·주문 많을수록 좁게
+ const centers=orders.map((_,i)=>12+i*(76/Math.max(n,1))+Math.random()*8).sort(()=>Math.random()-.5);
+ zones=orders.map((o,i)=>{let w=[0,16,14,12,10,8][MENU[o][2]]-(n-1)*1.2+(S.recipes.includes(o)?4:0);
+  w*=1+e.width/100;return{c:Math.min(94,Math.max(6,centers[i])),w:Math.max(w,5),state:""}});
+ speed=(0.5+(S.served>=40?0.24:S.served>=15?0.12:0)+Math.min(S.served,100)*0.0015)*(1-e.slow/100);
+ pos=0;dir=1;$("state").textContent="영업 중";$("action").textContent="내리기!";
+ $("orders").innerHTML=orders.map((o,i)=>`<span class="order" id="o${i}">${i+1} ${MENU[o][0]} ${S.recipes.includes(o)?"✓":"🔒"}</span>`).join("");
+ document.querySelectorAll(".zone").forEach(z=>z.remove());
+ zones.forEach(z=>{const d=document.createElement("div");d.className="zone";
+  d.style.left=(z.c-z.w/2)+"%";d.style.width=z.w+"%";d.innerHTML='<div class="center"></div>';$("bar").appendChild(d)});
+ $("badges").innerHTML=zones.map((z,i)=>`<span class="num" id="n${i}" style="left:${z.c}%">${i+1}</span>`).join("");
+ $("msg").textContent=`${customer[1]}의 주문 ${n}개 — 1번 멈춤선에서 탭!`;
+ mark();cancelAnimationFrame(raf);loop();render();
+}
+function mark(){orders.forEach((_,i)=>{const st=zones[i].state;
+ $("o"+i).className="order"+(st==="done"?" done":st==="fail"?" fail":i===cur?" cur":"");
+ $("n"+i).className="num"+(st==="done"?" done":st==="fail"?" fail":i===cur?" cur":"")});
+ document.querySelectorAll(".zone").forEach((d,i)=>d.className="zone"+(zones[i].state?" "+zones[i].state:i===cur?" cur":""))}
+function loop(){if(!playing)return;pos+=dir*speed;if(pos>=100||pos<=0)dir*=-1;
+ $("needle").style.left=pos+"%";raf=requestAnimationFrame(loop)}
+function endDay(win){
+ playing=false;cancelAnimationFrame(raf);$("action").textContent="영업 시작";
+ if(win){$("state").textContent="READY";pickCustomer()}
+ else{closed=true;$("state").textContent="CLOSED"}
+ S.bestScore=Math.max(S.bestScore,sessionScore);render();
+}
+function tap(){
+ if(!playing)return start();
+ const e=eff(),z=zones[cur],o=orders[cur],d=Math.abs(pos-z.c);
+ if(d<=z.w/2){
+  const perfect=d<=1.5;
+  let price=MENU[o][3]*(S.recipes.includes(o)?2:1);
+  let gain=price*(perfect?2*(1+e.perfect/100):1)*(1+e.coin/100);
+  gain=addGold(gain);S.combo++;S.bestCombo=Math.max(S.bestCombo,S.combo);
+  sessionScore+=gain+(perfect?50:0);
+  let extra="";
+  if(perfect){S.perfects++;S.mission.perfect++;addPassXp(5)}
+  if(S.combo%5===0){addGold(10);extra=" 콤보 보너스 +10G"}
+  if(Math.random()<0.06){S.dia++;extra+=" 💎드롭 +1"}
+  S.village.menuDex[o]=(S.village.menuDex[o]||0)+1;
+  z.state="done";cur++;
+  $("msg").textContent=`${perfect?"PERFECT! ":"성공! "}${MENU[o][0]} +${gain}G${extra}`;
+  if(cur>=orders.length){
+   const bonus=addGold(orders.length*8*(1+e.set/100)*(1+e.coin/100));
+   S.served++;S.mission.serve++;addPassXp(10);
+   const ci=CUSTOMERS.indexOf(customer);if(ci>=0)S.village.aff[ci]=(S.village.aff[ci]||0)+1;
+   $("msg").textContent=`세트 완성! 보너스 +${bonus}G · ${customer[1]}: "고마워요, 또 올게요."`;
+   mark();return endDay(true);
+  }
+ }else if(Math.random()*100<e.save){
+  $("msg").textContent="🎃 잭오랜턴이 실수를 무효로 만들었다! 다시 노려보세요.";
+ }else{
+  lives--;S.combo=Math.floor(S.combo*e.comboKeep/100);
+  $("msg").textContent=`실수! 남은 기회 ${lives}`+(S.combo?` (콤보 ${S.combo} 유지)`:"");
+  if(lives<=0){$("msg").textContent="영업 종료… 광고 보고 부활하거나 내일 다시 열자.";mark();return endDay(false)}
+ }
+ mark();render();
+}
+$("action").onclick=tap;
+document.addEventListener("keydown",ev=>{if(ev.code==="Space"){ev.preventDefault();tap()}});
+render();
+</script></body></html>
