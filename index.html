@@ -1,392 +1,727 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CITRO — 한국 개발자를 위한 결제 API</title>
-<meta name="description" content="기존 PG 위에 얹는 결제 오케스트레이션 API. 샌드박스 키, 웹훅 서명, 멱등성, 패스키 로그인. citro.cc">
-<meta property="og:title" content="CITRO — 결제 연동, 몇 시간이면 돼요">
-<meta property="og:description" content="PG마다 다른 연동·웹훅·정산을 하나의 API로.">
+<title>CITRO — AI 에이전트 전용 안전 결제·도구 플랫폼</title>
+<meta name="description" content="AI 에이전트의 자율 도구 호출 및 결제를 위한 가드레일 인프라. 가입비 무료, 건당 10% 거래 수수료, 악성코드·프롬프트 인젝션 사전 검사, MCP 호환. citro.cc">
+<meta property="og:title" content="CITRO — AI 에이전트를 위한 안전 결제 인프라">
+<meta property="og:description" content="지출 가드레일, 악성코드·프롬프트 인젝션 사전 검사, MCP 도구 마켓플레이스.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://citro.cc/">
 <meta name="theme-color" content="#ff8a00">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd60a'/%3E%3Cstop offset='1' stop-color='%23ff6a00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Ctext x='50' y='72' font-size='62' font-weight='900' text-anchor='middle' fill='%23191f28' font-family='Arial'%3EC%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
---ink:#191f28;--ink2:#0b0e13;--sub:#6b7684;--sub2:#9aa4b2;--line:#e9edf1;--card:#f6f8fa;
---o1:#ffd60a;--o2:#ff9f2e;--o3:#ff6a00;--grad:linear-gradient(115deg,var(--o1),var(--o2) 48%,var(--o3));
---grad-soft:linear-gradient(115deg,#fff7d6,#ffe7c7);
---r:24px;--shadow:0 24px 60px rgba(25,31,40,.12),0 4px 16px rgba(25,31,40,.06);
---shadow-o:0 16px 40px rgba(255,122,0,.35)}
+  --ink:#2b1608;--ink2:#140c06;--sub:#5b4232;--sub2:#8a6e5a;--line:rgba(180,90,20,.16);
+  --grad:linear-gradient(115deg,#ffffff 0%,#fff6c9 18%,#ffd60a 38%,#ff9f2e 62%,#ff6a00 84%,#e64a00 100%);
+  --grad-soft:linear-gradient(115deg,#ffffff,#fff3c4 45%,#ffe0b3);
+  --r:24px;
+  --shadow:0 18px 45px rgba(120,55,0,.14),0 4px 14px rgba(120,55,0,.06);
+  --shadow-o:0 14px 34px rgba(182,60,0,.35);
+}
 html{scroll-behavior:smooth}
-body{font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  background:linear-gradient(165deg,#ffffff 0%,#fff6c9 22%,#ffd60a 45%,#ff9f2e 72%,#ff6a00 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+}
 ::selection{background:#ffd60a}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px;position:relative}
+
 /* header */
-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid rgba(233,237,241,.8)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+header{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,255,255,.65);
+  backdrop-filter:blur(16px) saturate(1.4);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid var(--line);
+}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;letter-spacing:.5px}
-.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-size:19px;font-weight:900;color:var(--ink);box-shadow:0 6px 16px rgba(255,138,0,.4)}
-.logo small{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.5px;display:block;line-height:1;margin-top:1px}
-nav{display:flex;align-items:center;gap:26px}
-nav a{color:#4e5968;font-size:15px;font-weight:600;transition:color .15s}
+.logo .mark{
+  width:36px;height:36px;border-radius:11px;
+  background:linear-gradient(135deg,#ffd60a,#ff6a00);
+  display:grid;place-items:center;font-size:20px;font-weight:900;color:#2b1608;
+  box-shadow:0 6px 16px rgba(255,138,0,.35);
+}
+.logo small{font-size:11px;font-weight:700;color:var(--sub2);letter-spacing:1.5px;display:block;line-height:1;margin-top:2px}
+nav{display:flex;align-items:center;gap:22px}
+nav a{color:var(--sub);font-size:15px;font-weight:700;transition:color .15s}
 nav a:hover{color:var(--ink)}
-nav a.cta{background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px}
-nav a.cta:hover{background:#2b3442}
+nav a.cta{background:#b63c00;color:#fff;padding:9px 18px;border-radius:12px;box-shadow:var(--shadow-o);transition:background .15s}
+nav a.cta:hover{background:#9c3200}
+
 /* hero */
-.hero{position:relative;padding:104px 0 88px;text-align:center;color:#fff;background:
- radial-gradient(900px 480px at 50% -120px,rgba(255,159,46,.55),transparent 65%),
- radial-gradient(700px 420px at 88% 30%,rgba(255,106,0,.28),transparent 60%),
- radial-gradient(600px 400px at 8% 70%,rgba(255,214,10,.16),transparent 60%),
- linear-gradient(180deg,#141a23,var(--ink2) 70%)}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,159,46,.7),transparent)}
-.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(720px 460px at 50% 0,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(720px 460px at 50% 0,#000 30%,transparent 75%)}
-.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:700;color:#ffd9a8}
-.badge i{width:7px;height:7px;border-radius:50%;background:var(--o1);box-shadow:0 0 0 0 rgba(255,214,10,.7);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(255,214,10,0)}100%{box-shadow:0 0 0 0 rgba(255,214,10,0)}}
-h1{font-size:clamp(40px,6.4vw,68px);line-height:1.14;letter-spacing:-2px;font-weight:900;margin:28px 0 22px;word-break:keep-all}
-h1 .hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.sub{color:#c3ccd8;font-size:19px;margin:0 auto 38px;max-width:640px;word-break:keep-all}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:var(--ink);font-weight:800;font-size:17px;padding:16px 32px;border-radius:16px;box-shadow:var(--shadow-o);transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 22px 48px rgba(255,122,0,.45)}
-.btn.ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.18);margin-left:10px}
-.btn.ghost:hover{background:rgba(255,255,255,.14)}
-.note{color:var(--sub2);font-size:13.5px;margin-top:20px}
-/* dashboard mock */
-.dash{margin:64px auto 0;max-width:860px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:28px;padding:10px;box-shadow:0 40px 90px rgba(0,0,0,.45);text-align:left}
-.dash-in{background:#10151d;border-radius:20px;overflow:hidden}
-.dash-bar{display:flex;align-items:center;gap:7px;padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--sub2)}
-.dash-bar i{width:11px;height:11px;border-radius:50%;background:#2b3442}
+.hero{position:relative;padding:84px 0 76px;text-align:center;color:var(--ink)}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(182,60,0,.25);
+  border-radius:999px;padding:7px 18px;font-size:13.5px;font-weight:800;color:#7a2d00;
+  box-shadow:0 6px 18px rgba(120,55,0,.08);
+}
+.badge i{width:8px;height:8px;border-radius:50%;background:#ff6a00;box-shadow:0 0 0 0 rgba(255,106,0,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(255,106,0,0)}100%{box-shadow:0 0 0 0 rgba(255,106,0,0)}}
+h1{font-size:clamp(34px,5.4vw,60px);line-height:1.2;letter-spacing:-1.8px;font-weight:900;margin:26px 0 20px;word-break:keep-all}
+h1 .hl{background:linear-gradient(115deg,#e64a00,#b63c00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{color:var(--sub);font-size:18.5px;margin:0 auto 34px;max-width:720px;word-break:keep-all;line-height:1.65}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#b63c00;color:#fff;font-weight:800;font-size:16.5px;
+  padding:15px 30px;border-radius:16px;box-shadow:var(--shadow-o);transition:all .15s;
+}
+.btn:hover{background:#9c3200;transform:translateY(-2px);box-shadow:0 18px 40px rgba(182,60,0,.4)}
+.btn.ghost{
+  background:rgba(255,255,255,.85);color:var(--ink);box-shadow:0 4px 14px rgba(120,55,0,.08);
+  border:1.5px solid rgba(182,60,0,.25);margin-left:12px;
+}
+.btn.ghost:hover{background:#fff;border-color:rgba(182,60,0,.45)}
+.notice-box{
+  margin:28px auto 0;max-width:760px;
+  background:rgba(255,255,255,.65);
+  border:1px solid rgba(182,60,0,.2);
+  border-radius:16px;padding:14px 20px;text-align:left;font-size:13.5px;color:var(--sub);line-height:1.6;
+}
+.notice-box b{color:#9c3200}
+
+/* glass cards & general */
+.card,.node,.step,.panel,.faq details,.cta-box,.dash{
+  background:rgba(255,255,255,.72);
+  backdrop-filter:blur(16px) saturate(1.4);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.8);
+  border-radius:var(--r);
+  box-shadow:var(--shadow);
+}
+.card{padding:30px;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);background:rgba(255,255,255,.88);border-color:#ffcaa0;box-shadow:0 22px 50px rgba(120,55,0,.2)}
+.card .ic{width:54px;height:54px;border-radius:16px;background:var(--grad-soft);display:grid;place-items:center;font-size:26px;margin-bottom:18px}
+.card h3{font-size:19px;margin-bottom:8px;letter-spacing:-.4px;color:var(--ink)}
+.card p{color:var(--sub);font-size:15px;word-break:keep-all;line-height:1.6}
+
+/* agent simulator dashboard */
+.dash{margin:52px auto 0;max-width:900px;padding:12px;text-align:left}
+.dash-in{background:#18110b;border-radius:20px;overflow:hidden;color:#f3eee8;border:1px solid rgba(255,255,255,.1)}
+.dash-bar{display:flex;align-items:center;gap:7px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#a89688}
+.dash-bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .dash-bar i:first-child{background:#ff5f57}.dash-bar i:nth-child(2){background:#febc2e}.dash-bar i:nth-child(3){background:#28c840}
 .dash-bar span{margin-left:10px;font-family:ui-monospace,Menlo,monospace}
-.dash-body{display:grid;grid-template-columns:1.25fr 1fr;gap:0}
+.dash-bar .tag{margin-left:auto;background:rgba(255,106,0,.22);color:#ffb37a;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:700}
+.dash-body{display:grid;grid-template-columns:1.2fr 1fr;gap:0}
 .dash-main{padding:26px 28px}
-.dash-main .lbl{font-size:13px;color:var(--sub2);font-weight:700;letter-spacing:.4px}
-.dash-main .amt{font-size:38px;font-weight:900;letter-spacing:-1px;margin:4px 0 2px}
-.dash-main .amt em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.dash-main .delta{font-size:13.5px;color:#4ade80;font-weight:700}
-.spark{margin-top:18px;width:100%;height:74px}
-.dash-side{border-left:1px solid rgba(255,255,255,.07);padding:22px 24px;display:flex;flex-direction:column;gap:14px}
-.evt{display:flex;gap:12px;align-items:flex-start;font-size:13.5px}
-.evt .dot{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:13px;background:rgba(255,159,46,.16)}
-.evt b{display:block;font-size:13.5px;color:#eef2f7}
-.evt span{color:var(--sub2);font-size:12.5px}
-.evt code{font-family:ui-monospace,Menlo,monospace;color:#ffb35c}
+.dash-main .lbl{font-size:12.5px;color:#ba9e8c;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.dash-main .agent-info{margin:10px 0 16px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dash-main .agent-title{font-size:24px;font-weight:900;color:#fff}
+.dash-main .agent-token{font-family:ui-monospace,monospace;font-size:12px;background:rgba(255,255,255,.1);padding:4px 8px;border-radius:6px;color:#ffd60a}
+.guard-box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;margin-bottom:16px}
+.guard-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.guard-row:last-child{margin-bottom:0}
+.guard-row span{color:#baa190}
+.guard-row b{color:#4ade80}
+.guard-bar{height:6px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin-top:8px}
+.guard-fill{height:100%;width:18%;background:linear-gradient(90deg,#ffd60a,#ff6a00);border-radius:999px}
+.dash-side{border-left:1px solid rgba(255,255,255,.08);padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.evt{display:flex;gap:12px;align-items:flex-start;font-size:13px}
+.evt .dot{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;background:rgba(255,159,46,.18)}
+.evt b{display:block;font-size:13.5px;color:#f3eee8;margin-bottom:2px}
+.evt span{color:#9e8b7e;font-size:12px;line-height:1.4}
+.evt code{font-family:ui-monospace,monospace;color:#ffb35c}
+
 /* sections */
-section{padding:96px 0}
-.eyebrow{display:inline-block;font-size:13px;font-weight:800;letter-spacing:2px;color:var(--o3);margin-bottom:14px}
-h2{font-size:clamp(30px,4.4vw,44px);letter-spacing:-1.4px;line-height:1.24;font-weight:900;margin-bottom:14px;word-break:keep-all}
-h2 .hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:var(--sub);font-size:18px;margin-bottom:48px;max-width:640px;word-break:keep-all}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid transparent;border-radius:var(--r);padding:30px;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
-.card:hover{transform:translateY(-4px);background:#fff;border-color:#ffe1bd;box-shadow:var(--shadow)}
-.card .ic{width:52px;height:52px;border-radius:16px;background:var(--grad-soft);display:grid;place-items:center;font-size:25px;margin-bottom:18px}
-.card h3{font-size:19px;margin-bottom:8px;letter-spacing:-.4px}
-.card p{color:var(--sub);font-size:15.5px;word-break:keep-all}
+section{padding:92px 0}
+.eyebrow{display:inline-block;font-size:13px;font-weight:900;letter-spacing:2px;color:#b63c00;margin-bottom:12px;text-transform:uppercase}
+h2{font-size:clamp(28px,4.2vw,44px);letter-spacing:-1.3px;line-height:1.25;font-weight:900;margin-bottom:14px;word-break:keep-all;color:var(--ink)}
+h2 .hl{background:linear-gradient(115deg,#e64a00,#b63c00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--sub);font-size:17.5px;margin-bottom:46px;max-width:680px;word-break:keep-all;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px}
+
+/* roles buyer vs seller */
+.roles-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.role-card{
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(16px);
+  border:1.5px solid rgba(255,255,255,.9);
+  border-radius:28px;padding:36px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;
+}
+.role-badge{
+  align-self:flex-start;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.5px;margin-bottom:18px;
+}
+.role-buyer .role-badge{background:#e7f5ff;color:#0066cc;border:1px solid #b3dcfc}
+.role-seller .role-badge{background:#fff3e0;color:#b63c00;border:1px solid #ffd0a0}
+.role-card h3{font-size:24px;font-weight:900;margin-bottom:12px;color:var(--ink)}
+.role-card .role-desc{color:var(--sub);font-size:15.5px;line-height:1.65;margin-bottom:24px}
+.role-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.role-list li{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;color:var(--sub);line-height:1.5}
+.role-list li strong{color:var(--ink)}
+.role-list li .chk{color:#b63c00;font-weight:900;flex:none}
+
+/* pricing cards */
+.price-card{
+  background:rgba(255,255,255,.84);border-radius:24px;padding:34px 28px;
+  border:1.5px solid rgba(255,255,255,.9);box-shadow:var(--shadow);text-align:left;position:relative;
+}
+.price-card.featured{border-color:#ff9f2e;box-shadow:0 22px 50px rgba(255,106,0,.22)}
+.price-tag{display:inline-block;font-size:12px;font-weight:900;letter-spacing:1px;color:#b63c00;background:var(--grad-soft);padding:4px 12px;border-radius:999px;margin-bottom:16px}
+.price-amt{font-size:38px;font-weight:900;color:var(--ink);margin-bottom:8px;letter-spacing:-1px}
+.price-amt small{font-size:15px;color:var(--sub);font-weight:600}
+.price-desc{color:var(--sub);font-size:14.5px;margin-bottom:20px;line-height:1.55}
+
 /* flow */
-.flow-sec{background:linear-gradient(180deg,#fffaf2,#fff)}
 .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:14px}
-.node{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;text-align:center;box-shadow:0 8px 28px rgba(25,31,40,.05)}
-.node.core{background:var(--ink);color:#fff;border:none;position:relative;overflow:hidden}
-.node.core::before{content:"";position:absolute;inset:0;background:radial-gradient(300px 160px at 50% -40px,rgba(255,159,46,.55),transparent 70%)}
-.node .ic{font-size:30px;margin-bottom:12px;position:relative}
-.node h3{font-size:18px;margin-bottom:6px;position:relative}
-.node p{color:var(--sub);font-size:14.5px;word-break:keep-all;position:relative}
-.node.core p{color:#c3ccd8}
-.arrow{display:grid;place-items:center;font-size:22px;color:var(--o3);font-weight:900}
+.node{padding:28px 22px;text-align:center}
+.node.core{background:rgba(43,22,8,.92);color:#fff;border:none;position:relative;overflow:hidden}
+.node.core h3{color:#ffd60a}
+.node.core p{color:#d5c2b5}
+.node .ic{font-size:32px;margin-bottom:12px}
+.node h3{font-size:18px;margin-bottom:6px;font-weight:900}
+.node p{color:var(--sub);font-size:14px;word-break:keep-all;line-height:1.5}
+.arrow{display:grid;place-items:center;font-size:24px;color:#b63c00;font-weight:900}
+
 /* code */
-.code-sec{background:var(--ink2);color:#fff;position:relative;overflow:hidden}
-.code-sec::before{content:"";position:absolute;inset:0;background:radial-gradient(800px 400px at 85% 0,rgba(255,106,0,.22),transparent 60%)}
-.code-sec .lead{color:var(--sub2)}
-.code-wrap{position:relative;background:#121822;border:1px solid rgba(255,255,255,.1);border-radius:var(--r);overflow:hidden;box-shadow:0 32px 70px rgba(0,0,0,.4)}
-.code-head{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;color:var(--sub2)}
+.code-sec{background:rgba(20,10,4,.92);color:#fff;position:relative;border-radius:32px;margin:30px 0;padding:64px 0}
+.code-sec .eyebrow{color:#ff9f2e}
+.code-sec h2{color:#fff}
+.code-sec .lead{color:#d5c2b5}
+.code-wrap{background:#120a05;border:1px solid rgba(255,255,255,.12);border-radius:20px;overflow:hidden;box-shadow:0 32px 70px rgba(0,0,0,.5)}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;color:#9e8b7e}
 .tabs{display:flex;gap:6px}
-.tabs button{background:none;border:none;color:var(--sub2);font:inherit;font-weight:700;padding:6px 14px;border-radius:9px;cursor:pointer}
-.tabs button.on{background:rgba(255,159,46,.16);color:#ffb35c}
-.copy{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#dbe3ec;font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:9px;cursor:pointer}
-.copy:hover{background:rgba(255,255,255,.13)}
-pre{display:none;padding:28px;overflow-x:auto;font:14.5px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e8ecf1}
+.tabs button{background:none;border:none;color:#9e8b7e;font:inherit;font-weight:700;padding:6px 14px;border-radius:8px;cursor:pointer}
+.tabs button.on{background:rgba(255,159,46,.18);color:#ffb35c}
+.copy{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#dbe3ec;font:inherit;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:8px;cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.15)}
+pre{display:none;padding:26px;overflow-x:auto;font:14px/1.8 ui-monospace,Menlo,monospace;color:#f3eee8}
 pre.on{display:block}
-.k{color:#ff9f2e}.s{color:#7ee2a8}.c{color:#7c8798}.f{color:#8ecbff}
-.code-foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative}
-.chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:700;color:#dbe3ec}
-.chip i{color:var(--o2);font-style:normal}
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;counter-reset:s}
-.step{padding:32px 28px;border:1px solid var(--line);border-radius:var(--r);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.step:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
-.step::after{content:counter(s);position:absolute;right:14px;top:2px;font-size:88px;font-weight:900;color:#fff3e0;line-height:1;z-index:0}
-.step::before{counter-increment:s;content:"STEP " counter(s);display:inline-block;font-size:12px;font-weight:900;letter-spacing:1.5px;color:var(--o3);background:var(--grad-soft);padding:5px 12px;border-radius:999px;margin-bottom:18px;position:relative;z-index:1}
-.step h3{font-size:19px;margin-bottom:8px;position:relative;z-index:1}
-.step p{color:var(--sub);font-size:15.5px;word-break:keep-all;position:relative;z-index:1}
+.k{color:#ff9f2e}.s{color:#7ee2a8}.c{color:#8a7a6e}.f{color:#8ecbff}
+.code-foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;color:#f0e6dc}
+.chip i{color:#ff9f2e;font-style:normal}
+
 /* faq */
-.faq details{border:1px solid var(--line);border-radius:18px;padding:22px 26px;margin-bottom:12px;transition:border-color .2s}
-.faq details[open]{border-color:#ffd9a8;background:#fffdf8}
-.faq summary{font-weight:800;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq details{border-radius:18px;padding:22px 26px;margin-bottom:12px;transition:border-color .2s}
+.faq details[open]{border-color:#ffcaa0;background:rgba(255,255,255,.9)}
+.faq summary{font-weight:800;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--ink)}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:24px;font-weight:400;color:var(--o3);transition:transform .2s;flex:none}
+.faq summary::after{content:"+";font-size:24px;font-weight:400;color:#b63c00;transition:transform .2s;flex:none}
 .faq details[open] summary::after{transform:rotate(45deg)}
-.faq p{color:var(--sub);margin-top:12px;word-break:keep-all}
+.faq p{color:var(--sub);margin-top:12px;word-break:keep-all;font-size:15px;line-height:1.6}
+
 /* cta */
-.cta-box{position:relative;overflow:hidden;background:linear-gradient(140deg,#1c232f,var(--ink2));color:#fff;border-radius:36px;padding:72px 36px;text-align:center}
-.cta-box::before{content:"";position:absolute;inset:0;background:radial-gradient(640px 320px at 50% -80px,rgba(255,159,46,.6),transparent 65%)}
-.cta-box>*{position:relative}
-.cta-box h2{color:#fff}
-.cta-box p{color:#c3ccd8;margin:0 auto 36px;max-width:520px;word-break:keep-all}
-.pilot-form{max-width:560px;margin:0 auto;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:24px}
-.pilot-form label{display:block;font-weight:800;margin-bottom:8px}.pilot-form input[type=email]{width:100%;padding:15px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);font:inherit;margin-bottom:14px}
-.check{display:flex!important;gap:10px;align-items:flex-start;font-weight:600!important;color:#dbe3ec;font-size:14px;line-height:1.5}.check input{margin-top:4px}
-.pilot-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pilot-actions button{border:0;cursor:pointer;font:inherit}
-#pilotMsg,#sandboxMsg{min-height:24px;margin:14px 0 0!important;font-size:14px}
+.cta-box{padding:64px 36px;text-align:center}
+.cta-box h2{margin-bottom:14px}
+.cta-box p{color:var(--sub);margin:0 auto 30px;max-width:560px;font-size:16.5px;word-break:keep-all}
+
 /* footer */
-footer{border-top:1px solid var(--line);padding:52px 0 60px;color:var(--sub);font-size:14px}
-.foot{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
-.foot p{margin-top:12px;max-width:560px;word-break:keep-all}
-.foot-links{display:flex;gap:22px;font-weight:700;color:#4e5968}
-.foot-links a:hover{color:var(--o3)}
-.copy-line{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+footer{border-top:1px solid var(--line);padding:56px 0 60px;color:var(--sub);font-size:13.5px}
+.foot{display:flex;justify-content:space-between;gap:36px;flex-wrap:wrap}
+.foot-info{max-width:540px}
+.foot-info p{margin-top:12px;line-height:1.65;word-break:keep-all}
+.foot-pg-status{
+  margin-top:16px;background:rgba(255,255,255,.6);border:1px solid rgba(182,60,0,.18);
+  border-radius:12px;padding:12px 16px;font-size:12.5px;line-height:1.55;
+}
+.foot-pg-status b{color:#9c3200}
+.foot-links{display:flex;gap:20px;font-weight:700;color:var(--sub);flex-wrap:wrap}
+.foot-links a:hover{color:#b63c00}
+.copy-line{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
+
+.rv{opacity:0;transform:translateY(20px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
 .rv.on{opacity:1;transform:none}
-@media(max-width:820px){.dash-body{grid-template-columns:1fr}.dash-side{border-left:none;border-top:1px solid rgba(255,255,255,.07)}
-.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);padding:2px 0}}
-@media(max-width:640px){nav a:not(.cta){display:none}.hero{padding:72px 0 64px}section{padding:64px 0}
-.btn{padding:15px 26px}.btn.ghost{margin-left:0;margin-top:10px}.dash-main .amt{font-size:30px}pre{font-size:13px;padding:22px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}.rv{opacity:1;transform:none}}
 
-/* identity gradient + readability */
-:root{--ink:#2b1608;--grad:linear-gradient(115deg,#ffffff 0%,#fff6c9 18%,#ffd60a 38%,#ff9f2e 62%,#ff6a00 84%,#e64a00 100%);
---grad-soft:linear-gradient(115deg,#ffffff,#fff3c4 45%,#ffe0b3)}
-body{color:#2b1608}
-.btn{background:#b63c00;color:#fff;box-shadow:0 14px 34px rgba(182,60,0,.35)}
-.btn:hover{background:#9c3200}
-.card,.node,.step,.panel,.idx,.master{background:rgba(255,255,255,.88);box-shadow:0 12px 34px rgba(90,45,0,.10)}
-.card p,.node p,.step p,.lead,.hero p{color:#5b4232}
-
-.hero{color:#2b1608;background:linear-gradient(160deg,#ffffff 0%,#fff6c9 26%,#ffd60a 52%,#ff9f2e 78%,#ff6a00 100%)}
-.hero p.sub{color:#4a2c14}.hero .note{color:#5b3a1a}
-.hero .badge{background:rgba(255,255,255,.75);border-color:rgba(182,60,0,.25);color:#7a2d00}
-.hero .btn.ghost{background:rgba(255,255,255,.8);color:#2b1608;border-color:rgba(182,60,0,.3)}
-h1 .hl,h2 .hl{background:linear-gradient(115deg,#e64a00,#b63c00);-webkit-background-clip:text;background-clip:text}
-.eyebrow{color:#b63c00}
-
-/* glassmorphism over identity gradient */
-body{background:linear-gradient(165deg,#ffffff 0%,#fff6c9 22%,#ffd60a 45%,#ff9f2e 72%,#ff6a00 100%);background-attachment:fixed;min-height:100vh}
-.card,.node,.step,.panel,.idx,.master,.faq details,.disclaimer,.cta-box{
- background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
- border:1px solid rgba(255,255,255,.75);box-shadow:0 16px 40px rgba(120,55,0,.16)}
-.card:hover{background:rgba(255,255,255,.85)}
-section,.flow-sec{background:transparent}
-.code-sec{background:rgba(20,10,4,.88);backdrop-filter:blur(10px)}
-header{background:rgba(255,255,255,.55);backdrop-filter:blur(16px) saturate(1.4)}
-footer{border-top-color:rgba(120,55,0,.2)}
-input,select{background:rgba(255,255,255,.85)}
+@media(max-width:860px){
+  .roles-grid{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);padding:4px 0}
+  .dash-body{grid-template-columns:1fr}
+  .dash-side{border-left:none;border-top:1px solid rgba(255,255,255,.08)}
+}
+@media(max-width:640px){
+  nav a:not(.cta){display:none}
+  .hero{padding:60px 0 54px}
+  section{padding:64px 0}
+  .btn{padding:14px 24px;font-size:15.5px}
+  .btn.ghost{margin-left:0;margin-top:10px;display:flex;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto}
+  .rv{opacity:1;transform:none}
+}
 </style></head><body>
+
 <header><div class="wrap">
 <a class="logo" href="/"><span class="mark">C</span><span>CITRO<small>CITRO.CC</small></span></a>
-<nav><a href="#features">기능</a><a href="#pricing">가격</a><a href="/docs/">개발자 문서</a><a href="/board/">익명게시판</a><a href="#faq">FAQ</a><a class="cta" href="#pricing">연동 맡기기</a></nav>
+<nav>
+<a href="#features">기능 및 보안</a>
+<a href="#roles">구매자 / 판매자</a>
+<a href="#pricing">요금 정책</a>
+<a href="/docs/">개발자 문서</a>
+<a href="/board/">익명게시판</a>
+<a href="#faq">FAQ</a>
+<a class="cta" href="#pricing">샌드박스 시작</a>
+</nav>
 </div></header>
 
-<div class="hero"><div class="grid-bg"></div><div class="wrap">
-<div class="badge"><i></i>1인/소규모 개발자님을 위한 결제 연동 · citro.cc</div>
-<h1>1인/소규모 개발자님들이 만든 앱,<br><span class="hl">결제까지 붙여드립니다</span></h1>
-<p class="sub">소중히 만드신 앱, 사업자등록·PG 신청·연동·테스트에서 막히셨나요? CITRO가 옆에 붙어 결제까지 끝내드립니다. 기존 PG 위에 얹는 구조라 자금은 CITRO가 보유하지 않아요.</p>
-<a class="btn" href="#pricing">건당 10만원부터 맡기기 →</a><a class="btn ghost" href="/docs/">개발자 문서 보기</a>
-<p class="note">자금은 CITRO가 보유하지 않아요. 결제 승인과 정산은 기존 PG가 수행합니다.</p>
-<p class="note">포트원과 정면승부하지 않아요. 포트원·토스 위에 얹어, 1인 개발자 한 분씩 결제를 붙여드리며 덩치를 키웁니다.</p>
+<div class="hero"><div class="wrap">
+<div class="badge"><i></i>AI 에이전트 경제를 위한 안전 결제 인프라 · citro.cc</div>
+<h1>AI 에이전트가 도구를 호출하고 결제할 때,<br><span class="hl">가장 안전한 가드레일 CITRO</span></h1>
+<p class="sub">AI 에이전트 소유자(구매자)는 지출 한도와 격리 가드레일로 안심하고, 도구 개발자(판매자)는 MCP 호환 스킬 등록으로 호출당 소액 결제 수익을 창출합니다.</p>
+
+<div>
+<a class="btn" href="#pricing">가입비 무료로 시작하기 →</a>
+<a class="btn ghost" href="/docs/">개발자 문서 보기</a>
+</div>
+
+<div class="notice-box">
+<b>투명한 결제 인프라 안내</b><br>
+• CITRO는 고객 자금을 직접 보유하지 않으며, 결제 승인과 자금 정산은 연결된 PG사가 수행합니다.<br>
+• 현재 샌드박스 가상 지갑 및 테스트 키를 즉시 무료로 발급받아 검증할 수 있습니다.<br>
+• 실결제(포트원 경유 KG이니시스 등)는 PG사 가맹점 계약 및 심사 승인 완료 후 라이브 모드로 활성화됩니다.
+</div>
 
 <div class="dash rv"><div class="dash-in">
-<div class="dash-bar"><i></i><i></i><i></i><span>citro.cc/dashboard</span></div>
+<div class="dash-bar">
+<i></i><i></i><i></i><span>citro.cc/agent-sandbox</span>
+<span class="tag">샌드박스 모의 시뮬레이터</span>
+</div>
 <div class="dash-body">
 <div class="dash-main">
-<div class="lbl">오늘 결제 · 예시 화면</div>
-<div class="amt">₩<em>1,284,500</em></div>
-<div class="delta">▲ 어제보다 18.2% · 성공률 99.4% (예시 수치)</div>
-<svg class="spark" viewBox="0 0 400 74" preserveAspectRatio="none" aria-hidden="true">
-<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd60a"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
-<linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f2e" stop-opacity=".35"/><stop offset="1" stop-color="#ff9f2e" stop-opacity="0"/></linearGradient></defs>
-<path d="M0,62 C50,58 70,44 110,46 C150,48 170,30 215,32 C260,34 285,16 330,18 C360,19 385,10 400,8 L400,74 L0,74 Z" fill="url(#sf)"/>
-<path d="M0,62 C50,58 70,44 110,46 C150,48 170,30 215,32 C260,34 285,16 330,18 C360,19 385,10 400,8" fill="none" stroke="url(#sg)" stroke-width="3" stroke-linecap="round"/>
-</svg>
+<div class="lbl">Agent Delegation & Guardrails</div>
+<div class="agent-info">
+<div class="agent-title">Autonomous-Research-Agent</div>
+<div class="agent-token">agt_test_7f9a...e41c</div>
+</div>
+<div class="guard-box">
+<div class="guard-row"><span>1회 최대 결제 한도</span><b>₩5,000</b></div>
+<div class="guard-row"><span>일일 누적 지출 한도</span><b>₩30,000</b></div>
+<div class="guard-row"><span>오늘 실시간 누적 소모</span><b style="color:#ffd60a">₩50 (잔여 ₩29,950)</b></div>
+<div class="guard-bar"><div class="guard-fill"></div></div>
+</div>
+<div style="font-size:12.5px;color:#baa190">
+🔒 <b>보안 파이프라인:</b> Magic Byte 검증 통과 · 프롬프트 인젝션 0건 탐지
+</div>
 </div>
 <div class="dash-side">
-<div class="evt"><div class="dot">✅</div><div><b>결제 승인</b><span><code>order-1024</code> · ₩9,900 · 카드</span></div></div>
-<div class="evt"><div class="dot">🔏</div><div><b>웹훅 전달 완료</b><span>서명 검증 통과 · 0.4초</span></div></div>
-<div class="evt"><div class="dot">♻️</div><div><b>중복 요청 차단</b><span>멱등성 키로 1회만 처리</span></div></div>
-<div class="evt"><div class="dot">🧾</div><div><b>정산 대사 일치</b><span>PG 내역과 자동 대조 완료</span></div></div>
+<div class="evt"><div class="dot">🛡️</div><div><b>선제 격리 통과 (Clean Zone)</b><span><code>report.pdf</code> 검사 완료 · 악성코드 0건</span></div></div>
+<div class="evt"><div class="dot">⚡</div><div><b>MCP 도구 실행 및 과금</b><span><code>skill_web_scraper</code> 호출 · ₩50</span></div></div>
+<div class="evt"><div class="dot">💰</div><div><b>수수료 분배 완료</b><span>플랫폼 10% (₩5) · 판매자 정산 90% (₩45)</span></div></div>
+<div class="evt"><div class="dot">♻️</div><div><b>멱등성 보호 가동</b><span>LLM 네트워크 재시도 중복 과금 차단</span></div></div>
 </div>
 </div></div></div>
 </div></div>
 
+<!-- Section: Features & Security -->
 <section id="features"><div class="wrap rv">
-<span class="eyebrow">FEATURES</span>
-<h2>결제에서 제일 귀찮은 것들,<br><span class="hl">이미 만들어 뒀어요</span></h2>
-<p class="lead">계약 전에 샌드박스부터. 실패 케이스까지 재현해 보면서 연동을 끝내세요.</p>
+<span class="eyebrow">SECURITY & PLATFORM</span>
+<h2>AI 에이전트 결제에 필요한 모든 안전장치,<br><span class="hl">CITRO가 기본 제공합니다</span></h2>
+<p class="lead">에이전트가 통제 없이 돈을 쓰거나, 악성 도구와 프롬프트 인젝션에 노출되지 않도록 전주기 보호 파이프라인을 구축했습니다.</p>
 <div class="grid">
-<div class="card"><div class="ic">🧪</div><h3>샌드박스 키 즉시 발급</h3><p>가입하면 테스트 키부터 받아요. 실제 PG 계약·심사 전에도 결제 흐름 전체를 개발하고 검증할 수 있어요.</p></div>
-<div class="card"><div class="ic">🔏</div><h3>웹훅 서명 검증</h3><p>HMAC 서명과 타임스탬프 검증으로 위조·재생 공격을 막아요. 실패하면 자동 재시도까지 해요.</p></div>
-<div class="card"><div class="ic">♻️</div><h3>멱등성 보장</h3><p>같은 요청을 두 번 보내도 결제는 한 번만 일어나요. 네트워크 재시도 때문에 중복 결제가 생기지 않아요.</p></div>
-<div class="card"><div class="ic">🔑</div><h3>패스키 로그인</h3><p>비밀번호 없이 생체인증으로 로그인해요. 피싱 사이트에서는 패스키가 동작하지 않아 계정 탈취를 막아요.</p></div>
-<div class="card"><div class="ic">🔀</div><h3>PG 연동 대행 + 점검</h3><p>쓰시는 PG(포트원·토스 등) 연동을 대신 붙이고, 웹훅 누락·중복 결제가 없는지 끝까지 점검합니다. 실 PG 연동은 계약 후 진행돼요.</p></div>
-<div class="card"><div class="ic">🧾</div><h3>정산 리포트·대사</h3><p>PG 정산 내역을 한 화면에서 확인하고, 우리 주문과 자동으로 맞춰 봐요.</p></div>
+<div class="card"><div class="ic">🛡️</div><h3>악성코드 선제 격리 검사</h3><p>파일 인제스천 시 Magic Byte 바이너리 헤더를 검증하고, EICAR·웹쉘·비정상 압축(Zip Bomb)을 탐지하여 통과한 파일만 Clean Zone으로 승격합니다.</p></div>
+<div class="card"><div class="ic">🔍</div><h3>프롬프트 인젝션 방어</h3><p>외부 문서나 도구 매니페스트에 숨겨진 시스템 지시 덮어쓰기, API 키 탈취 시도, 제로너비(Zero-width) 비가시 문자 난독화를 탐지 및 세니타이징합니다.</p></div>
+<div class="card"><div class="ic">🔒</div><h3>지출 가드레일 & RBAC</h3><p>에이전트별 1회 결제 한도와 24시간 누적 지출 한도를 강제합니다. 토큰 스코프(Scope)를 세분화하여 미승인 도구 호출이나 무단 지출을 원천 차단합니다.</p></div>
+<div class="card"><div class="ic">♻️</div><h3>멱등성 보장 엔진</h3><p>Canonical JSON SHA-256 핑거프린팅을 적용하여 LLM 에이전트가 통신 불안정으로 같은 호출을 재시도해도 중복 결제 없이 안전하게 이전 결과를 반환합니다.</p></div>
+<div class="card"><div class="ic">🧩</div><h3>MCP 표준 호환 마켓</h3><p>Anthropic Model Context Protocol(MCP) 표준 inputSchema 및 매니페스트를 지원합니다. 기존 AI 도구를 수정 없이 바로 마켓플레이스에 연동할 수 있습니다.</p></div>
+<div class="card"><div class="ic">💳</div><h3>포트원(KG이니시스) 결제 어댑터</h3><p>환경변수 기반 키 분리, 샌드박스 모의 환경, 웹훅 서명 검증이 포함된 결제 어댑터를 제공합니다. PG사 심사 완료 후 실결제로 즉시 전환 가능합니다.</p></div>
 </div></div></section>
 
+<!-- Section: Roles (Buyer vs Seller) -->
+<section id="roles" style="padding-top:0"><div class="wrap rv">
+<span class="eyebrow">PARTICIPANTS</span>
+<h2>에이전트 구매자와 판매자를 위한<br><span class="hl">명확한 2-Track 경제 구조</span></h2>
+<p class="lead">에이전트 소유자는 예산 걱정 없이 도구를 소비하고, 도구 창작자는 복잡한 빌링 개발 없이 즉시 수익화합니다.</p>
+<div class="roles-grid">
+<div class="role-card role-buyer">
+<div class="role-badge">에이전트 구매자 / 소유자 (Agent Buyers)</div>
+<h3>"내 에이전트가 안전하게 도구를 쓰도록"</h3>
+<p class="role-desc">자율 AI 에이전트를 운영하며 고품질 검색, 데이터 가공, 연산 도구를 필요한 만큼만 호출하여 비용 효율적으로 업무를 수행합니다.</p>
+<ul class="role-list">
+<li><span class="chk">✓</span><div><strong>예산 통제 가드레일</strong> — 1회 및 일일 최대 지출 상한선을 직접 설정하여 폭주 방지</div></li>
+<li><span class="chk">✓</span><div><strong>보안 사전 검사 보호</strong> — 악성코드와 프롬프트 인젝션이 차단된 검증 스킬만 실행</div></li>
+<li><span class="chk">✓</span><div><strong>토큰 기반 안전 위임</strong> — 마스터 키 노출 없이 에이전트 전용 위임 토큰(agt_test_) 발급</div></li>
+<li><span class="chk">✓</span><div><strong>소액 종량제(Micro-billing)</strong> — 비싼 월 구독 대신 도구 호출당 합리적 소액 결제</div></li>
+</ul>
+</div>
+<div class="role-card role-seller">
+<div class="role-badge">도구 및 스킬 판매자 (Tool Sellers)</div>
+<h3>"내 MCP 도구를 손쉽게 유료화하도록"</h3>
+<p class="role-desc">유용한 API나 MCP 스킬을 보유한 개발자가 결제 모듈이나 웹훅 서버를 새로 개발하지 않고도 에이전트 생태계에 출시하여 수익을 얻습니다.</p>
+<ul class="role-list">
+<li><span class="chk">✓</span><div><strong>가입비 ₩0</strong> — 초기 등록비나 월 유지비 없이 누구나 즉시 도구 등록 가능</div></li>
+<li><span class="chk">✓</span><div><strong>90% 창작자 정산 크레딧</strong> — 10% 플랫폼 수수료를 제외한 90%를 공급자 수익으로 정산</div></li>
+<li><span class="chk">✓</span><div><strong>빌링 및 멱등성 자동화</strong> — 호출 감사 원장(Ledger)과 중복 방지 처리를 플랫폼이 대행</div></li>
+<li><span class="chk">✓</span><div><strong>신뢰성 있는 배포 환경</strong> — 격리 검사를 통과한 클린 도구로 인증되어 구매자 신뢰 확보</div></li>
+</ul>
+</div>
+</div></div></section>
+
+<!-- Section: Pricing -->
 <section id="pricing" style="padding-top:0"><div class="wrap rv">
-<span class="eyebrow">PRICING</span>
-<h2>가격은 하나, <span class="hl">건당 10만원</span></h2>
-<p class="lead">실험가예요. 결제 연동 1건(사업자등록·PG 신청 안내부터 연동·테스트까지)을 10만원에 맡아드립니다. 범위가 크면 먼저 견적을 드려요.</p>
+<span class="eyebrow">TRANSPARENT PRICING</span>
+<h2>가입비 0원, <span class="hl">거래 수수료 10% 모델</span></h2>
+<p class="lead">초기 진입 장벽 없이 샌드박스에서 무료로 시작하세요. 플랫폼은 유료 도구 거래가 성사될 때만 10%의 수수료를 수취합니다.</p>
 <div class="grid">
-<div class="card"><div class="ic">🧾</div><h3>연동 대행 · 10만원/건</h3><p>PG 신청 안내, 연동 코드, 테스트 결제 확인까지 대신 진행합니다.</p></div>
-<div class="card"><div class="ic">🩺</div><h3>결제 점검 도구</h3><p>포트원·토스 위에서 웹훅 누락, 중복 결제, 멱등성 처리를 검사해 사고를 미리 막아요. 주문번호 목록을 붙여넣으면 중복을 바로 찾아드려요.</p>
-<textarea id="chkInput" rows="3" style="width:100%;border-radius:12px;padding:10px;font:inherit" placeholder="order-1, order-2, order-1"></textarea>
-<p style="margin-top:10px"><button class="btn" id="chkBtn" type="button">중복 검사</button></p><p id="chkMsg" role="status"></p></div>
-<div class="card"><div class="ic">💬</div><h3>1인 개발자 익명게시판</h3><p>결제·출시에서 막힌 점을 익명으로 묻고 답하세요. <a href="/board/">게시판 가기 →</a></p></div>
-</div></div></section>
-
-<section id="how" class="flow-sec"><div class="wrap rv">
-<span class="eyebrow">HOW IT WORKS</span>
-<h2>돈은 PG가, <span class="hl">귀찮은 건 CITRO가</span></h2>
-<p class="lead">자금을 보유하지 않기 때문에 가볍게 시작할 수 있어요. 승인·정산은 PG가, 연동·웹훅·리포트는 CITRO가 맡아요.</p>
-<div class="flow">
-<div class="node"><div class="ic">🛍️</div><h3>우리 서비스</h3><p>주문 생성 후 CITRO API 한 번 호출</p></div>
-<div class="arrow">→</div>
-<div class="node core"><div class="ic">🍋</div><h3>CITRO</h3><p>멱등성 · 웹훅 서명 · 재시도<br>정산 리포트 · 감사 로그</p></div>
-<div class="arrow">→</div>
-<div class="node"><div class="ic">🏦</div><h3>기존 PG</h3><p>결제 승인 · 자금 정산<br>계약·심사는 PG 기준</p></div>
-</div></div></section>
-
-<section id="code" class="code-sec"><div class="wrap rv">
-<span class="eyebrow">DEVELOPERS</span>
-<h2>결제 생성, <span class="hl">이만큼이면 끝</span></h2>
-<p class="lead">멱등성 키 하나로 중복 결제를 막고, 결과는 서명된 웹훅으로 받아요.</p>
-<div class="code-wrap">
-<div class="code-head">
-<div class="tabs"><button class="on" data-t="curl">cURL</button><button data-t="node">Node.js</button></div>
-<button class="copy" id="copyBtn">복사</button>
+<div class="price-card">
+<span class="price-tag">FREE ONBOARDING</span>
+<div class="price-amt">₩0 <small>/ 가입비 & 월 고정비</small></div>
+<p class="price-desc">초기 비용 없이 누구나 시작할 수 있습니다. 샌드박스 API 키, 모의 가상 지갑, 테스트 실행을 무제한으로 이용할 수 있습니다.</p>
+<ul class="role-list">
+<li><span class="chk">✓</span><div>샌드박스 테스트 키 즉시 발급</div></li>
+<li><span class="chk">✓</span><div>가상 지갑 충전 및 지출 시뮬레이션</div></li>
+<li><span class="chk">✓</span><div>개발자 문서 및 1인 개발자 익명게시판 이용</div></li>
+</ul>
 </div>
-<pre class="on" id="tab-curl"><span class="c"># 샌드박스 키로 바로 테스트</span>
-curl https://api.citro.cc/v1/payments \
-  -H <span class="s">"Authorization: Bearer citro_test_..."</span> \
-  -H <span class="s">"Idempotency-Key: order-1024"</span> \
-  -d <span class="s">'{"amount": 9900, "order_id": "order-1024",
-       "method": "card"}'</span></pre>
-<pre id="tab-node"><span class="k">import</span> Citro <span class="k">from</span> <span class="s">"@citro/sdk"</span>;
-
-<span class="k">const</span> citro = <span class="k">new</span> <span class="f">Citro</span>(process.env.CITRO_SECRET_KEY);
-
-<span class="k">const</span> payment = <span class="k">await</span> citro.payments.<span class="f">create</span>({
-  amount: <span class="s">9900</span>,
-  order_id: <span class="s">"order-1024"</span>,
-  method: <span class="s">"card"</span>,
-}, { idempotencyKey: <span class="s">"order-1024"</span> });</pre>
+<div class="price-card featured">
+<span class="price-tag">TRANSACTION FEE</span>
+<div class="price-amt">10% <small>/ 건당 거래 수수료</small></div>
+<p class="price-desc">에이전트가 유료 스킬을 호출하여 거래가 성사되었을 때만 발생합니다. 판매자는 90%의 정산 크레딧을 받습니다.</p>
+<ul class="role-list">
+<li><span class="chk">✓</span><div>판매자 정산 90% 크레딧 지급</div></li>
+<li><span class="chk">✓</span><div>멱등성 보장 및 중복 과금 자동 방어</div></li>
+<li><span class="chk">✓</span><div>불변 과금 감사 원장(Ledger) 기록 제공</div></li>
+</ul>
 </div>
-<div class="code-foot">
-<span class="chip"><i>✓</i>테스트/라이브 키 분리</span>
-<span class="chip"><i>✓</i>웹훅 HMAC 서명</span>
-<span class="chip"><i>✓</i>자동 재시도 큐</span>
-<span class="chip"><i>✓</i>감사 로그</span>
-<a class="chip" href="/docs/" style="text-decoration:none">개발자 문서에서 전체 API 보기 →</a>
+<div class="price-card">
+<span class="price-tag">SECURITY INCLUDED</span>
+<div class="price-amt">기본 포함 <small>/ 추가 요금 없음</small></div>
+<p class="price-desc">보안은 선택 옵션이 아닙니다. 파일 격리 검사와 마크다운 프롬프트 인젝션 방어 엔진이 모든 호출에 기본 적용됩니다.</p>
+<ul class="role-list">
+<li><span class="chk">✓</span><div>Magic Byte 검증 및 안티바이러스 시그니처 검사</div></li>
+<li><span class="chk">✓</span><div>간접 프롬프트 인젝션 탐지 및 자동 세니타이징</div></li>
+<li><span class="chk">✓</span><div>지출 한도 초과 시 실시간 차단 가드레일</div></li>
+</ul>
+</div>
+</div>
+
+<div class="card" style="margin-top:24px">
+<div class="ic">🩺</div>
+<h3>멱등성(중복 결제 방지) 주문번호 점검 도구</h3>
+<p style="margin-bottom:14px">에이전트의 LLM 재시도로 발생할 수 있는 중복 호출 목록을 확인해 보세요. 주문 식별자 목록을 쉼표나 공백으로 입력하면 중복 건을 분석합니다.</p>
+<textarea id="chkInput" rows="3" style="width:100%;border-radius:12px;padding:12px;font:inherit;border:1px solid rgba(182,60,0,.25);background:rgba(255,255,255,.9)" placeholder="order-01, order-02, order-01, order-03"></textarea>
+<p style="margin-top:12px"><button class="btn" id="chkBtn" type="button">중복 검사 실행</button></p>
+<p id="chkMsg" role="status" style="margin-top:10px;font-weight:700;color:var(--ink)"></p>
 </div>
 </div></section>
 
-<section><div class="wrap rv">
-<span class="eyebrow">GET STARTED</span>
-<h2>시작은 <span class="hl">이렇게</span></h2>
-<p class="lead">실결제 전환은 PG 계약·심사 이후에 진행돼요. 그 전까지는 샌드박스에서 전부 검증할 수 있어요.</p>
-<div class="steps">
-<div class="step"><h3>게시판에 상황 남기기</h3><p>익명게시판에 막힌 지점을 남기면 함께 봅니다.</p></div>
-<div class="step"><h3>샌드박스 연동</h3><p>테스트 결제로 성공·실패·웹훅까지 전부 재현해 보세요.</p></div>
-<div class="step"><h3>PG 연결 후 실결제</h3><p>PG 계약이 끝나면 라이브 키로 전환해 실제 결제를 받아요.</p></div>
+<!-- Section: How It Works Flow -->
+<section id="how" class="flow-sec" style="padding-top:0"><div class="wrap rv">
+<span class="eyebrow">HOW IT WORKS</span>
+<h2>에이전트 호출부터 정산까지, <span class="hl">단 3단계</span></h2>
+<p class="lead">소유자는 예산을 설정하고, CITRO 보안 파이프라인이 검사하며, 제휴 PG 및 원장을 통해 투명하게 정산됩니다.</p>
+<div class="flow">
+<div class="node"><div class="ic">🤖</div><h3>1. 에이전트 위임</h3><p>소유자가 일일 한도·스코프를 부여한 위임 토큰으로 에이전트 실행</p></div>
+<div class="arrow">→</div>
+<div class="node core"><div class="ic">🍋</div><h3>2. CITRO 보안 가드레일</h3><p>악성코드·인젝션 선제 검사<br>멱등성 확인 및 10% 수수료 분리</p></div>
+<div class="arrow">→</div>
+<div class="node"><div class="ic">🛠️</div><h3>3. MCP 도구 실행·정산</h3><p>스킬 샌드박스 안전 실행<br>판매자 90% 정산 및 원장 기록</p></div>
 </div></div></section>
 
+<!-- Section: Developer Code -->
+<section id="code" class="code-sec"><div class="wrap rv">
+<span class="eyebrow">DEVELOPERS</span>
+<h2>에이전트 도구 호출 코드 예시</h2>
+<p class="lead">멱등성 키와 지출 가드레일을 기본 적용하여 단 몇 줄로 안전하게 스킬을 호출합니다.</p>
+<div class="code-wrap">
+<div class="code-head">
+<div class="tabs"><button class="on" data-t="node">Node.js (TypeScript)</button><button data-t="curl">cURL</button></div>
+<button class="copy" id="copyBtn">복사</button>
+</div>
+<pre class="on" id="tab-node"><span class="k">import</span> { CitroAgentPlatform } <span class="k">from</span> <span class="s">"@citro/agent"</span>;
+
+<span class="c">// 1. CITRO 플랫폼 초기화</span>
+<span class="k">const</span> platform = <span class="k">new</span> <span class="f">CitroAgentPlatform</span>();
+
+<span class="c">// 2. 에이전트 지출 가드레일 설정 (1회 5,000원, 일일 30,000원 한도)</span>
+<span class="k">const</span> { agent } = platform.<span class="f">createAgent</span>({
+  ownerId: <span class="s">"usr_owner_01"</span>,
+  name: <span class="s">"ResearchAgent"</span>,
+  budgetTxLimit: <span class="s">5000</span>,
+  budgetDailyLimit: <span class="s">30000</span>,
+  initialWalletBalance: <span class="s">10000</span>
+});
+
+<span class="c">// 3. 멱등성 키와 함께 안전한 도구 호출 (10% 수수료 자동 분리)</span>
+<span class="k">const</span> result = <span class="k">await</span> platform.<span class="f">invokeSkill</span>({
+  agentId: agent.id,
+  skillId: <span class="s">"skill_web_scraper"</span>,
+  parameters: { url: <span class="s">"https://news.ycombinator.com"</span> },
+  idempotencyKey: <span class="s">"idem_task_2027_01"</span>
+});
+
+console.<span class="f">log</span>(result); <span class="c">// { success: true, cost: 50, platformFee: 5, creatorShare: 45 }</span></pre>
+<pre id="tab-curl"><span class="c"># 샌드박스 위임 토큰으로 안전한 도구 호출</span>
+curl https://api.citro.cc/v1/agent/invoke \
+  -H <span class="s">"Authorization: Bearer agt_test_7f9a8b1c..."</span> \
+  -H <span class="s">"Idempotency-Key: idem_task_2027_01"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"skillId": "skill_web_scraper", "parameters": {"url": "https://example.com"}}'</span></pre>
+</div>
+<div class="code-foot">
+<span class="chip"><i>✓</i>환경변수 기반 키 분리</span>
+<span class="chip"><i>✓</i>Zero-dependency Node.js 표준 코어</span>
+<span class="chip"><i>✓</i>SHA-256 멱등성 핑거프린팅</span>
+<span class="chip"><i>✓</i>포트원(KG이니시스) 어댑터 인터페이스 지원</span>
+<a class="chip" href="/docs/" style="text-decoration:none">전체 개발자 문서 확인하기 →</a>
+</div>
+</div></section>
+
+<!-- Section: FAQ -->
 <section id="faq" style="padding-top:0"><div class="wrap faq rv">
 <span class="eyebrow">FAQ</span>
 <h2>자주 묻는 질문</h2>
-<p class="lead">궁금한 건 익명게시판에 남겨 주세요.</p>
-<details><summary>CITRO가 PG인가요?</summary><p>아니에요. CITRO는 자금을 보유하거나 정산하지 않습니다. 결제 승인과 정산은 기존 PG가 수행하고, CITRO는 그 위에서 연동·웹훅·리포트를 정리하는 오케스트레이션 레이어예요.</p></details>
-<details><summary>심사 없이 바로 실결제를 받을 수 있나요?</summary><p>아니요. 실결제는 PG 계약과 심사를 거친 뒤에 가능해요. CITRO가 줄여 주는 건 심사 과정이 아니라, 그 전후의 개발·운영 작업이에요.</p></details>
-<details><summary>수수료는 얼마인가요?</summary><p>연동 대행은 건당 10만원 실험가예요. PG 수수료는 PG 계약 조건을 따르고, CITRO API 자체는 무료로 시작합니다.</p></details>
-<details><summary>어떤 PG를 지원하나요?</summary><p>아직 실 PG와 연결해 결제 테스트까지 마친 곳은 없어요. 그래서 "PG를 바꿔도 코드 그대로" 같은 약속은 하지 않습니다. 포트원·토스 등 쓰시는 PG 연동부터 대신 붙여드립니다.</p></details>
-<details><summary>보안은 어떻게 하나요?</summary><p>API 키는 해시로만 저장하고 테스트/라이브를 분리해요. 웹훅은 HMAC 서명으로 검증하고, 대시보드는 패스키 로그인을 지원합니다.</p></details>
+<p class="lead">서비스 이용에 대해 궁금한 점을 투명하게 안내해 드립니다.</p>
+<details><summary>가입비나 월 고정비가 있나요?</summary><p>아닙니다. CITRO는 가입비와 월 기본료가 0원인 무료 온보딩 모델입니다. 샌드박스 가상 지갑과 테스트 키로 충분히 개발 및 검증할 수 있으며, 실제 유료 도구 거래가 성사될 때만 10% 플랫폼 수수료가 발생합니다.</p></details>
+<details><summary>실제 PG 결제는 지금 바로 가능한가요?</summary><p>현재는 샌드박스 모의 테스트 환경을 즉시 제공하고 있습니다. 실제 신용카드 결제(포트원 경유 KG이니시스)는 PG사 가맹점 심사 신청 및 승인 계약이 완료된 후 라이브 모드로 활성화됩니다.</p></details>
+<details><summary>악성코드와 프롬프트 인젝션은 어떻게 방어하나요?</summary><p>도구 실행 전 파일 헤더의 Magic Byte를 검사해 위장 실행 파일을 차단하고 EICAR·웹쉘 시그니처를 검사하는 격리소(Quarantine) 파이프라인을 운영합니다. 마크다운/README 문서는 시스템 프롬프트 무력화 패턴과 숨김 태그를 탐지해 에이전트에 유입되기 전 세니타이징합니다.</p></details>
+<details><summary>에이전트가 예산을 폭주하여 초과 결제하면 어떻게 하나요?</summary><p>에이전트 생성 시 소유자가 1회 결제 한도(budgetTxLimit)와 24시간 누적 한도(budgetDailyLimit)를 직접 지정합니다. 한도를 단 1원이라도 초과하는 요청은 플랫폼 가드레일에 의해 즉시 거절(REJECT)됩니다.</p></details>
+<details><summary>CITRO가 고객의 자금을 직접 보유하나요?</summary><p>아닙니다. CITRO는 결제 오케스트레이션 및 보안 가드레일 인프라입니다. 자금을 직접 예치·보유하지 않으며, 결제 승인과 자금 정산은 연결된 정식 PG사(포트원 경유 KG이니시스 등)가 수행합니다.</p></details>
 </div></section>
 
-<section id="agio" style="padding-top:0"><div class="wrap rv"><p class="lead" style="font-size:15px">무료 시장 정보 도구 <a href="/agio/">Agio</a>도 제공해요. 정보 제공 전용, 유료화하지 않습니다.</p></div></section>
-
+<!-- Section: CTA -->
 <section id="contact" style="padding-top:0"><div class="wrap rv">
 <div class="cta-box">
-<h2>결제에서 막히셨나요?</h2>
-<p>익명게시판에 상황을 남기거나, 개발자 문서를 먼저 보세요. 연동 대행은 건당 10만원 실험가로 시작합니다.</p>
-<p style="margin-top:20px"><a class="btn" href="/board/">익명게시판에 묻기 →</a><a class="btn ghost" href="/docs/">개발자 문서</a></p>
+<h2>AI 에이전트 도구 결제, 샌드박스로 시작하세요</h2>
+<p>가입비 0원으로 테스트 키를 발급받고 에이전트 지출 가드레일과 보안 검사 파이프라인을 바로 테스트해 보세요.</p>
+<p style="margin-top:20px">
+<a class="btn" href="#pricing">무료 샌드박스 시작 →</a>
+<a class="btn ghost" href="/board/">익명게시판에 문의하기</a>
+</p>
 </div></div></section>
 
 <footer><div class="wrap">
 <div class="foot">
-<div>
+<div class="foot-info">
 <a class="logo" href="/"><span class="mark">C</span><span>CITRO<small>CITRO.CC</small></span></a>
-<p>CITRO는 결제 오케스트레이션 API입니다. 자금을 보유·정산하지 않으며, 결제 승인과 정산은 제휴 PG가 수행합니다. 실결제는 PG 계약·심사 후 가능합니다.</p>
+<p>CITRO는 AI 에이전트를 위한 보안 가드레일 및 결제 오케스트레이션 플랫폼입니다. 고객의 자금을 직접 보유·정산하지 않으며, 결제 승인과 정산은 제휴 PG사가 수행합니다.</p>
+<div class="foot-pg-status">
+<b>PG 심사 및 사업자 정보 안내</b><br>
+• 상호 / 대표자 / 사업자등록번호 / 통신판매업신고번호 / 사업장 소재지 / 대표 전화: <b>PG 가맹점 심사 접수 및 계약 체결 시 정식 고지 예정</b><br>
+• 공식 문의 이메일: <b>contact@citro.cc</b> · 개발자 커뮤니티: <b><a href="/board/" style="color:#b63c00;text-decoration:underline">익명게시판</a></b>
+</div>
 </div>
 <div class="foot-links">
-<a href="#features">기능</a><a href="/docs/">개발자 문서</a><a href="#faq">FAQ</a>
-<a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a><a href="/coffee/">Coffee?Coffee!</a>
+<a href="#features">기능 및 보안</a>
+<a href="#roles">구매자/판매자</a>
+<a href="#pricing">요금 정책</a>
+<a href="/docs/">개발자 문서</a>
+<a href="/terms.html">이용약관</a>
+<a href="/privacy.html">개인정보처리방침</a>
+<a href="/board/">익명게시판</a>
 </div>
 </div>
-<div class="copy-line"><span>© 2026 CITRO · citro.cc</span><span>🍋 Made for developers in Korea</span></div>
+<div class="copy-line">
+<span>© 2026-2027 CITRO · citro.cc</span>
+<span>🍋 Safe Economy Infrastructure for AI Agents</span>
+</div>
 </div></footer>
+
 <script>
+// Scroll reveal observer
 const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('on')),{threshold:.1});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
-const tabs=document.querySelectorAll('.tabs button');
-tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('on',x===b));
-document.querySelectorAll('pre').forEach(p=>p.classList.toggle('on',p.id==='tab-'+b.dataset.t));});
-document.getElementById('copyBtn').onclick=async e=>{
-const t=document.querySelector('pre.on').innerText;
-try{await navigator.clipboard.writeText(t);e.target.textContent=window.__t('복사됨 ✓','Copied ✓');}
-catch(_){e.target.textContent=window.__t('복사 실패','Copy failed');}
-setTimeout(()=>e.target.textContent=window.__t('복사','Copy'),1600);};
 
-const API='https://api.citro.cc';
-document.getElementById('waitlistForm').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('pilotMsg');m.textContent=window.__t('신청 중…','Submitting…');
-try{const r=await fetch(API+'/v1/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('pilotEmail').value,pilotConsent:document.getElementById('pilotConsent').checked,privacyConsent:document.getElementById('privacyConsent').checked})});
-const d=await r.json();if(!r.ok)throw new Error(d.message||'신청 실패');m.textContent=d.message;e.target.reset();}
-catch(_){m.textContent=window.__t('아직 신청 서버 연결 전이에요. 잠시 후 다시 시도해 주세요.','The application server is not connected yet. Please try again shortly.');}});
-document.getElementById('sandboxBtn').onclick=async()=>{const m=document.getElementById('sandboxMsg');const id=crypto.randomUUID();m.textContent=window.__t('테스트 결제 시작… 실제 결제는 일어나지 않아요.','Starting test payment… No real payment will occur.');
-const send=event=>fetch(API+'/v1/sandbox/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,event})}).catch(()=>null);
-await send('started');await new Promise(r=>setTimeout(r,700));await send('completed');
-m.textContent=window.__t('✓ 샌드박스 테스트 결제 완료 · 실제 결제 없음','✓ Sandbox test payment complete · No real payment');};
-document.getElementById('chkBtn').onclick=()=>{const v=document.getElementById('chkInput').value.split(/[\s,]+/).filter(Boolean);const seen={},dup=[];v.forEach(x=>{seen[x]=(seen[x]||0)+1;if(seen[x]===2)dup.push(x);});
-document.getElementById('chkMsg').textContent=!v.length?window.__t('주문번호를 붙여넣어 주세요.','Paste order IDs first.'):dup.length?window.__t('중복 발견: ','Duplicates found: ')+dup.join(', '):window.__t('중복 없음 · 총 ','No duplicates · ')+v.length+window.__t('건',' orders');};
+// Code tabs
+const tabs=document.querySelectorAll('.tabs button');
+tabs.forEach(b=>b.onclick=()=>{
+  tabs.forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('pre').forEach(p=>p.classList.toggle('on',p.id==='tab-'+b.dataset.t));
+});
+
+// Copy code button
+const copyBtn=document.getElementById('copyBtn');
+if(copyBtn){
+  copyBtn.onclick=async e=>{
+    const t=document.querySelector('pre.on').innerText;
+    try{await navigator.clipboard.writeText(t);e.target.textContent=window.__t('복사됨 ✓','Copied ✓');}
+    catch(_){e.target.textContent=window.__t('복사 실패','Copy failed');}
+    setTimeout(()=>e.target.textContent=window.__t('복사','Copy'),1600);
+  };
+}
+
+// Idempotency duplication check tool
+const chkBtn=document.getElementById('chkBtn');
+if(chkBtn){
+  chkBtn.onclick=()=>{
+    const raw=document.getElementById('chkInput').value;
+    const v=raw.split(/[\s,]+/).filter(Boolean);
+    const seen={},dup=[];
+    v.forEach(x=>{seen[x]=(seen[x]||0)+1;if(seen[x]===2)dup.push(x);});
+    const msg=document.getElementById('chkMsg');
+    if(!v.length){
+      msg.textContent=window.__t('점검할 주문번호 또는 멱등성 키를 입력해 주세요.','Please enter order IDs or idempotency keys to inspect.');
+      msg.style.color='#b63c00';
+    }else if(dup.length){
+      msg.textContent=window.__t('중복 발견 (이중 과금 위험 차단 대상): ','Duplicates found (targeted for double-billing prevention): ')+dup.join(', ');
+      msg.style.color='#b63c00';
+    }else{
+      msg.textContent=window.__t('✓ 중복 없음 · 총 ','✓ No duplicates · Total ')+v.length+window.__t('건의 고유 키가 안전하게 식별되었습니다.',' unique keys safely identified.');
+      msg.style.color='#008744';
+    }
+  };
+}
 </script>
 
 <script>
+// Multilingual (Korean / English) Switcher
 (function(){
-const MAP={"포트원과 정면승부하지 않아요. 포트원·토스 위에 얹어, 1인 개발자 한 분씩 결제를 붙여드리며 덩치를 키웁니다.":"We don't fight PortOne head-on. We sit on top of PortOne/Toss and grow by attaching payments for one solo developer at a time.","포트원·토스 위에서 웹훅 누락, 중복 결제, 멱등성 처리를 검사해 사고를 미리 막아요. 주문번호 목록을 붙여넣으면 중복을 바로 찾아드려요.":"Checks missing webhooks, duplicate charges, and idempotency on top of PortOne/Toss. Paste order IDs to find duplicates instantly.","중복 검사":"Check duplicates","가격":"Pricing","익명게시판":"Anonymous board","연동 맡기기":"Get integration help","1인/소규모 개발자님을 위한 결제 연동 · citro.cc":"Payment integration for solo and small-team developers · citro.cc","1인/소규모 개발자님들이 만든 앱,":"Apps built by solo and small-team developers,","결제까지 붙여드립니다":"we attach the payments","소중히 만드신 앱, 사업자등록·PG 신청·연동·테스트에서 막히셨나요? CITRO가 옆에 붙어 결제까지 끝내드립니다. 기존 PG 위에 얹는 구조라 자금은 CITRO가 보유하지 않아요.":"You built your app with care — stuck on business registration, gateway signup, integration, or testing? CITRO sits beside you and finishes the payment setup. Funds are never held by CITRO.","건당 10만원부터 맡기기 →":"From ₩100,000 per job →","오늘 결제 · 예시 화면":"Payments today · Example screen","▲ 어제보다 18.2% · 성공률 99.4% (예시 수치)":"▲ 18.2% vs yesterday · 99.4% success (example figures)","PG 연동 대행 + 점검":"Gateway integration + checks","쓰시는 PG(포트원·토스 등) 연동을 대신 붙이고, 웹훅 누락·중복 결제가 없는지 끝까지 점검합니다. 실 PG 연동은 계약 후 진행돼요.":"We wire up your gateway (PortOne, Toss, etc.) and check for missing webhooks and duplicate charges. Live integration follows your gateway contract.","가격은 하나,":"One price,","건당 10만원":"₩100,000 per job","실험가예요. 결제 연동 1건(사업자등록·PG 신청 안내부터 연동·테스트까지)을 10만원에 맡아드립니다. 범위가 크면 먼저 견적을 드려요.":"Experimental price. One payment integration job (registration and gateway guidance through integration and testing) for ₩100,000. Larger scope gets a quote first.","연동 대행 · 10만원/건":"Integration service · ₩100,000/job","PG 신청 안내, 연동 코드, 테스트 결제 확인까지 대신 진행합니다.":"Gateway signup guidance, integration code, and test payment verification, done for you.","결제 점검 도구":"Payment check tool","포트원·토스 위에서 웹훅 누락, 중복 결제, 멱등성 처리를 검사해 사고를 미리 막아요.":"Checks missing webhooks, duplicate charges, and idempotency on top of PortOne/Toss to prevent incidents.","1인 개발자 익명게시판":"Anonymous board for solo developers","결제·출시에서 막힌 점을 익명으로 묻고 답하세요.":"Ask and answer anonymously about payment and launch blockers.","게시판 가기 →":"Go to board →","무료 시장 정보 도구":"Free market information tool","도 제공해요. 정보 제공 전용, 유료화하지 않습니다.":"is also available. Information only, never paid.","결제에서 막히셨나요?":"Stuck on payments?","익명게시판에 상황을 남기거나, 개발자 문서를 먼저 보세요. 연동 대행은 건당 10만원 실험가로 시작합니다.":"Post your situation on the anonymous board, or read the developer docs first. Integration service starts at the ₩100,000 experimental price.","익명게시판에 묻기 →":"Ask on the board →","연동 대행은 건당 10만원 실험가예요. PG 수수료는 PG 계약 조건을 따르고, CITRO API 자체는 무료로 시작합니다.":"Integration service is ₩100,000 per job (experimental). Gateway fees follow your contract; the CITRO API starts free.","아직 실 PG와 연결해 결제 테스트까지 마친 곳은 없어요. 그래서 \"PG를 바꿔도 코드 그대로\" 같은 약속은 하지 않습니다. 포트원·토스 등 쓰시는 PG 연동부터 대신 붙여드립니다.":"No live gateway has completed payment testing with us yet, so we don't promise switch-gateways-keep-code. We start by wiring up your gateway (PortOne, Toss, etc.) for you.","게시판에 상황 남기기":"Post your situation","익명게시판에 막힌 지점을 남기면 함께 봅니다.":"Leave where you're stuck on the anonymous board and we'll look together.","궁금한 건 익명게시판에 남겨 주세요.":"Leave questions on the anonymous board.","CITRO — 한국 개발자를 위한 결제 API": "CITRO — Payment API for developers in Korea", "기능": "Features", "구조": "How it works", "개발자": "Developers", "Agio 무료 도구": "Agio free tool", "파일럿 신청": "Apply for pilot", "파일럿 모집 중 · citro.cc": "Pilot now open · citro.cc", "결제 연동,": "Payment integration,", "며칠이 아니라 몇 시간": "in hours, not days", "이면 돼요": "", "CITRO는 기존 PG 위에 얹는 결제 오케스트레이션 API예요. PG마다 다른 연동·웹훅·정산을 하나의 API로 정리해서, 개발자는 제품에만 집중할 수 있어요.": "CITRO is a payment orchestration API that sits on top of existing payment gateways. It unifies each gateway's integration, webhooks, and settlement into one API, so developers can focus on their product.", "파일럿 신청하기 →": "Apply for the pilot →", "코드 먼저 보기": "See the code first", "개발자 문서": "Developer docs", "개발자 문서 보기": "Read the developer docs", "개발자 문서에서 전체 API 보기 →": "See the full API in the developer docs →", "자금은 CITRO가 보유하지 않아요. 결제 승인과 정산은 기존 PG가 수행합니다.": "CITRO never holds funds. Payment approval and settlement are handled by existing gateways.", "오늘 결제": "Payments today", "▲ 어제보다 18.2% · 성공률 99.4%": "▲ 18.2% vs yesterday · 99.4% success", "결제 승인": "Payment approved", "· ₩9,900 · 카드": "· ₩9,900 · Card", "웹훅 전달 완료": "Webhook delivered", "서명 검증 통과 · 0.4초": "Signature verified · 0.4s", "중복 요청 차단": "Duplicate blocked", "멱등성 키로 1회만 처리": "Processed once via idempotency key", "정산 대사 일치": "Settlement matched", "PG 내역과 자동 대조 완료": "Auto-reconciled with gateway records", "결제에서 제일 귀찮은 것들,": "The most annoying parts of payments,", "이미 만들어 뒀어요": "already built for you", "계약 전에 샌드박스부터. 실패 케이스까지 재현해 보면서 연동을 끝내세요.": "Start in the sandbox before any contract. Reproduce failure cases and finish your integration.", "샌드박스 키 즉시 발급": "Instant sandbox keys", "가입하면 테스트 키부터 받아요. 실제 PG 계약·심사 전에도 결제 흐름 전체를 개발하고 검증할 수 있어요.": "Get test keys as soon as you sign up. Build and verify the full payment flow before any gateway contract or review.", "웹훅 서명 검증": "Webhook signature verification", "HMAC 서명과 타임스탬프 검증으로 위조·재생 공격을 막아요. 실패하면 자동 재시도까지 해요.": "HMAC signatures and timestamp checks block forgery and replay attacks, with automatic retries on failure.", "멱등성 보장": "Idempotency guaranteed", "같은 요청을 두 번 보내도 결제는 한 번만 일어나요. 네트워크 재시도 때문에 중복 결제가 생기지 않아요.": "Send the same request twice and the payment still happens once. Network retries never double-charge.", "패스키 로그인": "Passkey sign-in", "비밀번호 없이 생체인증으로 로그인해요. 피싱 사이트에서는 패스키가 동작하지 않아 계정 탈취를 막아요.": "Sign in with biometrics, no password. Passkeys don't work on phishing sites, so accounts stay safe.", "하나의 API, 여러 PG": "One API, many gateways", "PG를 바꿔도 연동 코드는 그대로예요. 어댑터가 PG별 차이를 흡수합니다.": "Switch gateways without changing your integration code. Adapters absorb each gateway's differences.", "정산 리포트·대사": "Settlement reports & reconciliation", "PG 정산 내역을 한 화면에서 확인하고, 우리 주문과 자동으로 맞춰 봐요.": "See gateway settlement records in one place, matched automatically against your orders.", "돈은 PG가,": "Gateways handle the money,", "귀찮은 건 CITRO가": "CITRO handles the hassle", "자금을 보유하지 않기 때문에 가볍게 시작할 수 있어요. 승인·정산은 PG가, 연동·웹훅·리포트는 CITRO가 맡아요.": "Because CITRO never holds funds, you can start light. Gateways handle approval and settlement; CITRO handles integration, webhooks, and reports.", "우리 서비스": "Your service", "주문 생성 후 CITRO API 한 번 호출": "Create an order, call the CITRO API once", "멱등성 · 웹훅 서명 · 재시도": "Idempotency · Webhook signatures · Retries", "정산 리포트 · 감사 로그": "Settlement reports · Audit logs", "기존 PG": "Existing gateway", "결제 승인 · 자금 정산": "Payment approval · Settlement", "계약·심사는 PG 기준": "Contract & review per gateway", "결제 생성,": "Creating a payment,", "이만큼이면 끝": "that's all it takes", "멱등성 키 하나로 중복 결제를 막고, 결과는 서명된 웹훅으로 받아요.": "One idempotency key prevents duplicate charges; results arrive via signed webhooks.", "복사": "Copy", "# 샌드박스 키로 바로 테스트": "# Test right away with a sandbox key", "테스트/라이브 키 분리": "Separate test/live keys", "웹훅 HMAC 서명": "Webhook HMAC signatures", "자동 재시도 큐": "Automatic retry queue", "감사 로그": "Audit logs", "시작은": "Getting started", "이렇게": "is simple", "실결제 전환은 PG 계약·심사 이후에 진행돼요. 그 전까지는 샌드박스에서 전부 검증할 수 있어요.": "Live payments start after your gateway contract and review. Until then, verify everything in the sandbox.", "이메일로 신청하면 샌드박스 키와 문서를 보내 드려요.": "Apply by email and we'll send sandbox keys and docs.", "샌드박스 연동": "Sandbox integration", "테스트 결제로 성공·실패·웹훅까지 전부 재현해 보세요.": "Reproduce successes, failures, and webhooks with test payments.", "PG 연결 후 실결제": "Go live with your gateway", "PG 계약이 끝나면 라이브 키로 전환해 실제 결제를 받아요.": "Once your gateway contract is done, switch to live keys and accept real payments.", "자주 묻는 질문": "Frequently asked questions", "궁금한 건 신청 메일에 함께 적어 주셔도 좋아요.": "Feel free to include questions in your application email.", "CITRO가 PG인가요?": "Is CITRO a payment gateway?", "아니에요. CITRO는 자금을 보유하거나 정산하지 않습니다. 결제 승인과 정산은 기존 PG가 수행하고, CITRO는 그 위에서 연동·웹훅·리포트를 정리하는 오케스트레이션 레이어예요.": "No. CITRO does not hold or settle funds. Approval and settlement are handled by existing gateways; CITRO is the orchestration layer that organizes integration, webhooks, and reports on top.", "심사 없이 바로 실결제를 받을 수 있나요?": "Can I accept live payments without review?", "아니요. 실결제는 PG 계약과 심사를 거친 뒤에 가능해요. CITRO가 줄여 주는 건 심사 과정이 아니라, 그 전후의 개발·운영 작업이에요.": "No. Live payments require a gateway contract and review. CITRO reduces the development and operations work around that process, not the review itself.", "수수료는 얼마인가요?": "What are the fees?", "아직 확정 전이에요. 파일럿 참여자와 함께 가격 모델을 검증하고 있어서, 확정되지 않은 수수료를 약속하지 않아요. PG 수수료는 PG 계약 조건을 따릅니다.": "Not finalized yet. We're validating the pricing model with pilot participants, so we won't promise unconfirmed fees. Gateway fees follow your gateway contract.", "어떤 PG를 지원하나요?": "Which gateways are supported?", "파일럿 단계에서 우선순위를 정해 어댑터를 늘려 가고 있어요. 쓰시는 PG가 있으면 신청 메일에 적어 주세요.": "We're adding adapters by priority during the pilot. Tell us which gateway you use in your application email.", "보안은 어떻게 하나요?": "How is security handled?", "API 키는 해시로만 저장하고 테스트/라이브를 분리해요. 웹훅은 HMAC 서명으로 검증하고, 대시보드는 패스키 로그인을 지원합니다.": "API keys are stored only as hashes, with test and live separated. Webhooks are verified with HMAC signatures, and the dashboard supports passkey sign-in.", "CITRO가 제공하는 무료 도구,": "A free tool from CITRO,", "시장 심리 게이지와 주요 지수, 가격 알림을 가입 없이 무료로 확인하세요. 정보 제공 전용 도구예요.": "Check the market sentiment gauge, major indexes, and price alerts for free, no sign-up. Information only.", "시장 레짐 게이지": "Market regime gauge", "지수 등락과 VIX를 합친 심리 지수로 오늘 시장 분위기를 한눈에 봐요.": "A sentiment index combining index moves and the VIX, so you can see today's market mood at a glance.", "가격 알림": "Price alerts", "관심 종목과 조건을 저장하면 현재가 대비 도달 여부를 표시해요.": "Save a ticker and condition, and see whether the current price has reached it.", "거장 포트폴리오 소개": "Legendary portfolios", "공개 공시로 알려진 대표 투자자들의 운용 방식을 소개해요.": "How well-known investors manage money, based on public filings.", "Agio 무료로 써 보기 →": "Try Agio for free →", "파일럿으로 먼저 써 보세요": "Be first to try the pilot", "인디 개발자, 소규모 SaaS, 디지털 상품 판매자를 우선 모집하고 있어요. 샌드박스 키부터 바로 드려요.": "We're prioritizing indie developers, small SaaS teams, and digital product sellers. Sandbox keys come first.", "이메일": "Email", "파일럿 인터뷰에 참여할 의향이 있어요. (선택)": "I'm willing to join a pilot interview. (Optional)", "이메일과 인터뷰 동의 여부를 파일럿 안내 목적으로만 수집하는 데 동의해요. 자동 연락은 보내지 않아요.": "I agree that my email and interview consent will be collected only for pilot updates. No automated outreach.", "대기명단 신청 →": "Join the waitlist →", "샌드박스 테스트 결제": "Sandbox test payment", "CITRO는 결제 오케스트레이션 API입니다. 자금을 보유·정산하지 않으며, 결제 승인과 정산은 제휴 PG가 수행합니다. 실결제는 PG 계약·심사 후 가능합니다.": "CITRO is a payment orchestration API. It does not hold or settle funds; approval and settlement are handled by partner gateways. Live payments are available after gateway contract and review.", "이용약관": "Terms", "개인정보처리방침": "Privacy", "Agio — CITRO가 제공하는 무료 시장 정보 도구": "Agio — Free market information tool from CITRO", "CITRO가 제공하는 무료 도구": "A free tool from CITRO", "시장 게이지": "Market gauge", "거장 포트폴리오": "Legendary portfolios", "무료 · 가입 없이 바로 사용": "Free · No sign-up needed", "오늘 시장 분위기,": "Today's market mood,", "게이지 하나로": "in one gauge", "확인하세요": "", "Agio는 CITRO가 무료로 제공하는 시장 정보 도구예요.": "Agio is a free market information tool from CITRO.", "주요 지수와 시장 심리, 가격 알림까지 한 화면에서 봐요.": "Major indexes, market sentiment, and price alerts on one screen.", "지수 등락과 VIX 변동성을 합친 Agio 자체 심리 지수예요. 0에 가까울수록 공포, 100에 가까울수록 탐욕 구간이에요.": "Agio's own sentiment index combining index moves and VIX volatility. Near 0 means fear; near 100 means greed.", "불러오는 중…": "Loading…", "0 극단적 공포": "0 Extreme fear", "25 공포": "25 Fear", "50 중립": "50 Neutral", "75 탐욕": "75 Greed", "100 극단적 탐욕": "100 Extreme greed", "시세를 불러오고 있어요.": "Loading market data.", "종목 티커와 조건을 저장하면, 이 페이지를 열 때 현재가와 비교해 도달 여부를 표시해요. 알림은 이 브라우저에만 저장돼요. 실시간 푸시 알림은 다음 단계에서 제공할 예정이에요.": "Save a ticker and condition, and when you open this page it compares against the current price. Alerts are stored only in this browser. Real-time push alerts are planned for a later step.", "이상 도달": "Reaches or above", "이하 도달": "Reaches or below", "알림 추가": "Add alert", "한국 종목은": "For Korean stocks, use an exchange suffix like", "(삼성전자)처럼 거래소 접미사를 붙여 주세요. 가격 확인은 공개 시세 기준이라 지연될 수 있어요.": "(Samsung Electronics). Prices come from public data and may be delayed.", "공개 공시(13F 등)로 알려진 대표 투자자들의 운용 방식 소개예요. 아래 종목은 이해를 돕는 예시이며, 현재 보유 여부와 다를 수 있어요. 따라 사라는 뜻이 아니에요.": "How well-known investors manage money, based on public filings such as 13F. The tickers below are examples for understanding and may not reflect current holdings. This is not a suggestion to copy them.", "버크셔 해서웨이": "Berkshire Hathaway", "워런 버핏": "Warren Buffett", "이해할 수 있는 사업을 적정 가격에 사서 오래 보유하는 가치투자. 현금 비중과 자사주 매입 규모도 함께 봐요.": "Value investing: buy understandable businesses at fair prices and hold them for a long time, while watching cash levels and buybacks.", "예시 공개 보유: Apple, American Express, Coca-Cola": "Example disclosed holdings: Apple, American Express, Coca-Cola", "출처: SEC 13F 공시": "Source: SEC 13F filings", "브리지워터": "Bridgewater", "레이 달리오": "Ray Dalio", "자산군을 나눠 어떤 경제 환경에서도 버티는 올웨더식 분산. 리스크를 자산별로 균형 있게 배분해요.": "All-weather diversification across asset classes, balancing risk so the portfolio can weather any economic environment.", "예시 구성 자산: 주식·장기채·중기채·금·원자재": "Example assets: stocks, long-term bonds, intermediate bonds, gold, commodities", "출처: 공개 저서·인터뷰": "Source: published books and interviews", "피터 린치": "Peter Lynch", "마젤란 펀드": "Magellan Fund", "일상에서 발견한 기업을 직접 조사해 투자하는 방식. 성장성과 가격의 균형(PEG)을 중시했어요.": "Researching companies you encounter in everyday life, with an emphasis on the balance between growth and price (PEG).", "예시 관점: 생활 속 소비재·소매 기업": "Example focus: everyday consumer and retail companies", "출처: 공개 저서 「전설로 떠나는 월가의 영웅」": "Source: the published book “One Up on Wall Street”", "꼭 읽어 주세요.": "Please read this.", "CITRO 홈": "CITRO home", "© 2026 CITRO · Agio는 CITRO가 제공하는 무료 프로그램입니다.": "© 2026 CITRO · Agio is a free program provided by CITRO."},PH={"you@example.com": "you@example.com", "티커 예: AAPL, 005930.KS": "Ticker e.g. AAPL, 005930.KS", "목표 가격": "Target price"};
+const MAP={
+  "기능 및 보안": "Features & Security",
+  "구매자 / 판매자": "Buyers / Sellers",
+  "요금 정책": "Pricing",
+  "개발자 문서": "Docs",
+  "익명게시판": "Anonymous Board",
+  "FAQ": "FAQ",
+  "샌드박스 시작": "Start Sandbox",
+  "AI 에이전트 경제를 위한 안전 결제 인프라 · citro.cc": "Safe Payment Infrastructure for the Agentic Economy · citro.cc",
+  "AI 에이전트가 도구를 호출하고 결제할 때,": "When AI agents invoke tools and execute payments,",
+  "가장 안전한 가드레일 CITRO": "the safest guardrail infrastructure is CITRO",
+  "AI 에이전트 소유자(구매자)는 지출 한도와 격리 가드레일로 안심하고, 도구 개발자(판매자)는 MCP 호환 스킬 등록으로 호출당 소액 결제 수익을 창출합니다.": "Agent buyers stay safe with spending limits and quarantine guardrails, while tool sellers monetize per-call micro-billing via MCP-compatible skills.",
+  "가입비 무료로 시작하기 →": "Get Started Free (No Setup Fee) →",
+  "개발자 문서 보기": "View Developer Docs",
+  "투명한 결제 인프라 안내": "Transparent Payment Infrastructure Notice",
+  "• CITRO는 고객 자금을 직접 보유하지 않으며, 결제 승인과 자금 정산은 연결된 PG사가 수행합니다.": "• CITRO does not hold customer funds; payment authorization and settlements are handled by partnered PGs.",
+  "• 현재 샌드박스 가상 지갑 및 테스트 키를 즉시 무료로 발급받아 검증할 수 있습니다.": "• Free sandbox virtual wallets and test keys are immediately available for verification.",
+  "• 실결제(포트원 경유 KG이니시스 등)는 PG사 가맹점 계약 및 심사 승인 완료 후 라이브 모드로 활성화됩니다.": "• Live payments (e.g. KG Inicis via PortOne) will be activated in live mode after gateway merchant review and approval.",
+  "샌드박스 모의 시뮬레이터": "Sandbox Mock Simulator",
+  "1회 최대 결제 한도": "Max Single Tx Limit",
+  "일일 누적 지출 한도": "Daily Spending Limit",
+  "오늘 실시간 누적 소모": "Today Cumulative Spend",
+  "보안 파이프라인:": "Security Pipeline:",
+  "Magic Byte 검증 통과 · 프롬프트 인젝션 0건 탐지": "Magic Byte check passed · 0 prompt injections detected",
+  "선제 격리 통과 (Clean Zone)": "Pre-Quarantine Passed (Clean Zone)",
+  "MCP 도구 실행 및 과금": "MCP Tool Execution & Billing",
+  "수수료 분배 완료": "Fee Distribution Settled",
+  "멱등성 보호 가동": "Idempotency Protection Active",
+  "LLM 네트워크 재시도 중복 과금 차단": "LLM network retry duplicate charges blocked",
+  "AI 에이전트 결제에 필요한 모든 안전장치,": "All safety guardrails required for agent payments,",
+  "CITRO가 기본 제공합니다": "built natively into CITRO",
+  "에이전트가 통제 없이 돈을 쓰거나, 악성 도구와 프롬프트 인젝션에 노출되지 않도록 전주기 보호 파이프라인을 구축했습니다.": "Full lifecycle protection prevents agents from runaway spending or exposure to malicious tools and prompt injections.",
+  "악성코드 선제 격리 검사": "Malware Pre-Quarantine",
+  "파일 인제스천 시 Magic Byte 바이너리 헤더를 검증하고, EICAR·웹쉘·비정상 압축(Zip Bomb)을 탐지하여 통과한 파일만 Clean Zone으로 승격합니다.": "Validates Magic Byte binary headers during file ingestion, detecting EICAR, web shells, and zip bombs before promoting clean files to the Clean Zone.",
+  "프롬프트 인젝션 방어": "Prompt Injection Defense",
+  "외부 문서나 도구 매니페스트에 숨겨진 시스템 지시 덮어쓰기, API 키 탈취 시도, 제로너비(Zero-width) 비가시 문자 난독화를 탐지 및 세니타이징합니다.": "Detects and sanitizes system instruction overrides, API key exfiltration attempts, and zero-width invisible character obfuscation in ingested docs.",
+  "지출 가드레일 & RBAC": "Spending Guardrails & RBAC",
+  "에이전트별 1회 결제 한도와 24시간 누적 지출 한도를 강제합니다. 토큰 스코프(Scope)를 세분화하여 미승인 도구 호출이나 무단 지출을 원천 차단합니다.": "Enforces per-agent single transaction limits and 24h cumulative caps. Granular token scopes block unauthorized invocations.",
+  "멱등성 보장 엔진": "Idempotency Guard Engine",
+  "Canonical JSON SHA-256 핑거프린팅을 적용하여 LLM 에이전트가 통신 불안정으로 같은 호출을 재시도해도 중복 결제 없이 안전하게 이전 결과를 반환합니다.": "Uses Canonical JSON SHA-256 fingerprinting so LLM agent retries safely return cached results without double billing.",
+  "MCP 표준 호환 마켓": "MCP Standard Skill Market",
+  "Anthropic Model Context Protocol(MCP) 표준 inputSchema 및 매니페스트를 지원합니다. 기존 AI 도구를 수정 없이 바로 마켓플레이스에 연동할 수 있습니다.": "Supports Anthropic Model Context Protocol (MCP) standard inputSchemas, enabling instant integration for existing AI tools.",
+  "포트원(KG이니시스) 결제 어댑터": "PortOne (KG Inicis) Adapter",
+  "환경변수 기반 키 분리, 샌드박스 모의 환경, 웹훅 서명 검증이 포함된 결제 어댑터를 제공합니다. PG사 심사 완료 후 실결제로 즉시 전환 가능합니다.": "Provides payment adapters with env-based keys, sandbox mock simulation, and webhook signature verification for seamless live transition after PG review.",
+  "에이전트 구매자와 판매자를 위한": "For Agent Buyers & Tool Sellers",
+  "명확한 2-Track 경제 구조": "A Transparent 2-Track Economy",
+  "에이전트 소유자는 예산 걱정 없이 도구를 소비하고, 도구 창작자는 복잡한 빌링 개발 없이 즉시 수익화합니다.": "Agent owners consume tools without budget panic, while tool creators monetize immediately without building billing systems.",
+  "에이전트 구매자 / 소유자 (Agent Buyers)": "Agent Buyers / Owners",
+  "\"내 에이전트가 안전하게 도구를 쓰도록\"": "\"Empower agents to use tools safely\"",
+  "자율 AI 에이전트를 운영하며 고품질 검색, 데이터 가공, 연산 도구를 필요한 만큼만 호출하여 비용 효율적으로 업무를 수행합니다.": "Operate autonomous AI agents that consume high-quality search, data, and compute tools on demand with cost efficiency.",
+  "예산 통제 가드레일": "Budget Control Guardrails",
+  "보안 사전 검사 보호": "Security Pre-Inspection",
+  "토큰 기반 안전 위임": "Token Delegation Security",
+  "소액 종량제(Micro-billing)": "Micro-billing Per Call",
+  "도구 및 스킬 판매자 (Tool Sellers)": "Tool & Skill Sellers",
+  "\"내 MCP 도구를 손쉽게 유료화하도록\"": "\"Monetize MCP tools with zero friction\"",
+  "유용한 API나 MCP 스킬을 보유한 개발자가 결제 모듈이나 웹훅 서버를 새로 개발하지 않고도 에이전트 생태계에 출시하여 수익을 얻습니다.": "Developers publish APIs and MCP skills into the agent economy and earn revenue without coding custom payment engines.",
+  "가입비 ₩0": "₩0 Setup Fee",
+  "90% 창작자 정산 크레딧": "90% Creator Payout Credit",
+  "빌링 및 멱등성 자동화": "Automated Billing & Idempotency",
+  "신뢰성 있는 배포 환경": "Trusted Distribution",
+  "가입비 0원,": "₩0 Sign-up Fee,",
+  "거래 수수료 10% 모델": "10% Per-Transaction Fee Model",
+  "초기 진입 장벽 없이 샌드박스에서 무료로 시작하세요. 플랫폼은 유료 도구 거래가 성사될 때만 10%의 수수료를 수취합니다.": "Start free in the sandbox with zero upfront barrier. CITRO only earns a 10% fee when a paid tool transaction is fulfilled.",
+  "가입비 무료 (₩0)": "Free Sign-up (₩0)",
+  "거래 수수료 (10%)": "Transaction Fee (10%)",
+  "보안 사전검사 포함 (기본 무료)": "Security Included (Free)",
+  "기본 포함": "Included",
+  "멱등성(중복 결제 방지) 주문번호 점검 도구": "Idempotency (Double-Billing Guard) Inspector",
+  "에이전트의 LLM 재시도로 발생할 수 있는 중복 호출 목록을 확인해 보세요. 주문 식별자 목록을 쉼표나 공백으로 입력하면 중복 건을 분석합니다.": "Verify duplicate call lists from LLM retries. Enter order IDs separated by commas or spaces to detect duplicates.",
+  "중복 검사 실행": "Run Duplication Check",
+  "에이전트 호출부터 정산까지,": "From Agent Invocation to Settlement,",
+  "단 3단계": "in Just 3 Steps",
+  "소유자는 예산을 설정하고, CITRO 보안 파이프라인이 검사하며, 제휴 PG 및 원장을 통해 투명하게 정산됩니다.": "Owners configure budgets, CITRO inspects security, and settlements are tracked transparently via ledger & partner PGs.",
+  "1. 에이전트 위임": "1. Agent Delegation",
+  "소유자가 일일 한도·스코프를 부여한 위임 토큰으로 에이전트 실행": "Run agents with delegated tokens carrying strict daily limits and scopes",
+  "2. CITRO 보안 가드레일": "2. CITRO Guardrails",
+  "악성코드·인젝션 선제 검사": "Malware & injection pre-screening",
+  "3. MCP 도구 실행·정산": "3. MCP Execution & Settlement",
+  "스킬 샌드박스 안전 실행": "Safe execution in skill sandbox",
+  "에이전트 도구 호출 코드 예시": "Agent Tool Invocation Code Sample",
+  "멱등성 키와 지출 가드레일을 기본 적용하여 단 몇 줄로 안전하게 스킬을 호출합니다.": "Invoke tools safely in a few lines with native idempotency keys and spending guardrails.",
+  "자주 묻는 질문": "Frequently Asked Questions",
+  "서비스 이용에 대해 궁금한 점을 투명하게 안내해 드립니다.": "Clear, transparent answers about our platform and security infrastructure.",
+  "가입비나 월 고정비가 있나요?": "Is there a sign-up or monthly subscription fee?",
+  "아닙니다. CITRO는 가입비와 월 기본료가 0원인 무료 온보딩 모델입니다. 샌드박스 가상 지갑과 테스트 키로 충분히 개발 및 검증할 수 있으며, 실제 유료 도구 거래가 성사될 때만 10% 플랫폼 수수료가 발생합니다.": "No. CITRO has ₩0 sign-up and monthly fees. You can develop and test freely with sandbox virtual wallets and keys, paying only a 10% platform fee on fulfilled tool transactions.",
+  "실제 PG 결제는 지금 바로 가능한가요?": "Can we accept live credit card payments immediately?",
+  "현재는 샌드박스 모의 테스트 환경을 즉시 제공하고 있습니다. 실제 신용카드 결제(포트원 경유 KG이니시스)는 PG사 가맹점 심사 신청 및 승인 계약이 완료된 후 라이브 모드로 활성화됩니다.": "Currently, the sandbox mock environment is provided immediately. Live payments (KG Inicis via PortOne) become active after completing merchant review and gateway contracting.",
+  "악성코드와 프롬프트 인젝션은 어떻게 방어하나요?": "How do you defend against malware and prompt injection?",
+  "도구 실행 전 파일 헤더의 Magic Byte를 검사해 위장 실행 파일을 차단하고 EICAR·웹쉘 시그니처를 검사하는 격리소(Quarantine) 파이프라인을 운영합니다. 마크다운/README 문서는 시스템 프롬프트 무력화 패턴과 숨김 태그를 탐지해 에이전트에 유입되기 전 세니타이징합니다.": "We validate file Magic Bytes to prevent masqueraded binaries, run quarantine scans for EICAR/web shell signatures, and sanitize markdown/README files by detecting prompt override patterns before reaching agents.",
+  "에이전트가 예산을 폭주하여 초과 결제하면 어떻게 하나요?": "What if an agent goes rogue and exceeds its spending budget?",
+  "에이전트 생성 시 소유자가 1회 결제 한도(budgetTxLimit)와 24시간 누적 한도(budgetDailyLimit)를 직접 지정합니다. 한도를 단 1원이라도 초과하는 요청은 플랫폼 가드레일에 의해 즉시 거절(REJECT)됩니다.": "Owners specify single tx limits and 24h daily spend caps when registering agents. Any request exceeding these limits by even ₩1 is immediately rejected by our guardrail engine.",
+  "CITRO가 고객의 자금을 직접 보유하나요?": "Does CITRO directly hold customer funds?",
+  "아닙니다. CITRO는 결제 오케스트레이션 및 보안 가드레일 인프라입니다. 자금을 직접 예치·보유하지 않으며, 결제 승인과 자금 정산은 연결된 정식 PG사(포트원 경유 KG이니시스 등)가 수행합니다.": "No. CITRO is payment orchestration and security middleware. We do not hold or deposit customer funds; authorization and settlements are handled by official partner PGs.",
+  "AI 에이전트 도구 결제, 샌드박스로 시작하세요": "Start AI Agent Tool Payments with the Sandbox",
+  "가입비 0원으로 테스트 키를 발급받고 에이전트 지출 가드레일과 보안 검사 파이프라인을 바로 테스트해 보세요.": "Issue test keys with ₩0 upfront cost and test spending guardrails and quarantine pipelines today.",
+  "무료 샌드박스 시작 →": "Start Free Sandbox →",
+  "익명게시판에 문의하기": "Ask on Anonymous Board",
+  "PG 심사 및 사업자 정보 안내": "Gateway Review & Business Information Notice",
+  "구매자/판매자": "Buyers/Sellers",
+  "이용약관": "Terms of Service",
+  "개인정보처리방침": "Privacy Policy",
+  "복사": "Copy",
+  "복사됨 ✓": "Copied ✓"
+};
+
 let lang=localStorage.getItem('citro_lang')||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
 window.__lang=lang;
 window.__t=(ko,en)=>window.__lang==='ko'?ko:en;
+
 function apply(){
- document.documentElement.lang=lang;
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(n=>{
-   if(n.parentElement&&['SCRIPT','STYLE'].includes(n.parentElement.tagName))return;
-   if(n.__ko===undefined)n.__ko=n.nodeValue;
-   const key=n.__ko.trim();
-   if(lang==='en'&&key in MAP)n.nodeValue=n.__ko.replace(key,MAP[key]);
-   else n.nodeValue=n.__ko;
- });
- document.querySelectorAll('[placeholder]').forEach(el=>{
-   if(el.__koPh===undefined)el.__koPh=el.placeholder;
-   el.placeholder=(lang==='en'&&PH[el.__koPh])?PH[el.__koPh]:el.__koPh;
- });
- if(document.title&&MAP[document.__koTitle||document.title]){document.__koTitle=document.__koTitle||document.title;document.title=lang==='en'?MAP[document.__koTitle]:document.__koTitle;}
- const btn=document.getElementById('langToggle');if(btn)btn.textContent=lang==='ko'?'EN':'한국어';
- window.__lang=lang;
- document.dispatchEvent(new CustomEvent('citro-lang',{detail:lang}));
+  document.documentElement.lang=lang;
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  const nodes=[];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n=>{
+    if(n.parentElement&&['SCRIPT','STYLE'].includes(n.parentElement.tagName)) return;
+    if(n.__ko===undefined) n.__ko=n.nodeValue;
+    const key=n.__ko.trim();
+    if(lang==='en'&&key in MAP){
+      n.nodeValue=n.__ko.replace(key,MAP[key]);
+    } else {
+      n.nodeValue=n.__ko;
+    }
+  });
+
+  document.querySelectorAll('[placeholder]').forEach(el=>{
+    if(el.__koPh===undefined) el.__koPh=el.placeholder;
+    if(lang==='en'&&MAP[el.__koPh]){
+      el.placeholder=MAP[el.__koPh];
+    } else {
+      el.placeholder=el.__koPh;
+    }
+  });
+
+  const btn=document.getElementById('langToggle');
+  if(btn) btn.textContent=lang==='ko'?'EN':'한국어';
+  window.__lang=lang;
+  document.dispatchEvent(new CustomEvent('citro-lang',{detail:lang}));
 }
+
 const nav=document.querySelector('header nav');
-if(nav){const b=document.createElement('button');b.id='langToggle';b.type='button';
- b.style.cssText='margin-left:18px;font:inherit;font-size:13.5px;font-weight:800;padding:7px 13px;border-radius:999px;border:1.5px solid #e8c39a;background:rgba(255,255,255,.85);color:#2b1608;cursor:pointer';
- b.onclick=()=>{lang=lang==='ko'?'en':'ko';localStorage.setItem('citro_lang',lang);apply();};
- nav.appendChild(b);}
+if(nav){
+  const b=document.createElement('button');
+  b.id='langToggle';
+  b.type='button';
+  b.style.cssText='margin-left:14px;font:inherit;font-size:13.5px;font-weight:800;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(182,60,0,.3);background:rgba(255,255,255,.88);color:#2b1608;cursor:pointer;';
+  b.onclick=()=>{
+    lang=lang==='ko'?'en':'ko';
+    localStorage.setItem('citro_lang',lang);
+    apply();
+  };
+  nav.appendChild(b);
+}
+
 apply();
 })();
 </script>
